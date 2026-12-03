@@ -22,3 +22,9 @@ services:
         value: "False"
       - key: PYTHON_VERSION
         value: "3.12.8"
+      - key: DJANGO_SUPERUSER_USERNAME
+        value: "admin"
+      - key: DJANGO_SUPERUSER_EMAIL
+        value: "varunmuthukumar29@gmail.com"
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
