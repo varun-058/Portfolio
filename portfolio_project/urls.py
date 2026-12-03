@@ -1,14 +1,12 @@
 from django.conf import settings
-from django.conf.urls.static import static
-from django.urls import include, path
+from django.urls import include, path, re_path
+from django.views.static import serve
 
 urlpatterns = [
     path('admin-panel/', include('admin_app.urls', namespace='admin_app')),
     path('', include('user_app.urls', namespace='user_app')),
+    re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
 ]
-
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 handler400 = 'user_app.views.custom_400_view'
 handler403 = 'user_app.views.custom_403_view'
