@@ -33,6 +33,11 @@
           <li><a href="{% url 'user_app:certifications' %}">Certifications &amp; achievements</a></li>
           <li><a href="{% url 'user_app:contact' %}">Contact</a></li>
           {% if has_resume %}<li><a href="{% url 'user_app:resume_download' %}" data-no-transition download>Download résumé</a></li>{% endif %}
+          {% if request.user.is_authenticated and request.user.is_staff %}
+            <li><a href="{% url 'admin_app:dashboard' %}">Admin dashboard</a></li>
+          {% else %}
+            <li><a href="{% url 'admin_app:login' %}">Admin login</a></li>
+          {% endif %}
         </ul>
       </div>
     </div>

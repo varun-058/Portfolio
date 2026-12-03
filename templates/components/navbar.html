@@ -21,6 +21,11 @@
       <button type="button" class="icon-btn" data-theme-toggle aria-pressed="false" aria-label="Switch to light theme">
         <i data-lucide="sun" class="ico-sun"></i><i data-lucide="moon" class="ico-moon"></i>
       </button>
+      {% if request.user.is_authenticated and request.user.is_staff %}
+        <a class="btn-x btn-x--ghost btn-x--sm" href="{% url 'admin_app:dashboard' %}"><i data-lucide="layout-dashboard"></i><span class="d-none d-sm-inline">Dashboard</span></a>
+      {% else %}
+        <a class="btn-x btn-x--ghost btn-x--sm" href="{% url 'admin_app:login' %}" aria-label="Admin login"><i data-lucide="log-in"></i><span class="d-none d-sm-inline">Login</span></a>
+      {% endif %}
       <a class="btn-x btn-x--primary btn-x--sm d-none d-xl-inline-flex" href="{% url 'user_app:contact' %}">Let’s talk</a>
       <button type="button" class="icon-btn nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu">
         <i data-lucide="menu" class="ico-open"></i><i data-lucide="x" class="ico-close"></i>
