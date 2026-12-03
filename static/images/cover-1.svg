@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="750" gradientUnits="userSpaceOnUse"><stop stop-color="#16103f"/><stop offset="1" stop-color="#0c3350"/></linearGradient>
+    <linearGradient id="ac" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#bg)"/>
+  <circle cx="980" cy="120" r="260" fill="#7c5cff" fill-opacity=".18"/>
+  <rect x="130" y="110" width="940" height="530" rx="28" fill="#0a0a18" stroke="#fff" stroke-opacity=".15"/>
+  <rect x="130" y="110" width="210" height="530" rx="28" fill="#fff" fill-opacity=".04"/>
+  <rect x="165" y="160" width="140" height="14" rx="7" fill="url(#ac)"/>
+  <g fill="#fff" fill-opacity=".14"><rect x="165" y="215" width="120" height="10" rx="5"/><rect x="165" y="250" width="100" height="10" rx="5"/><rect x="165" y="285" width="130" height="10" rx="5"/><rect x="165" y="320" width="90" height="10" rx="5"/></g>
+  <rect x="380" y="160" width="190" height="100" rx="16" fill="url(#ac)" fill-opacity=".4"/>
+  <rect x="590" y="160" width="190" height="100" rx="16" fill="#fff" fill-opacity=".06" stroke="#fff" stroke-opacity=".1"/>
+  <rect x="800" y="160" width="230" height="100" rx="16" fill="#fff" fill-opacity=".06" stroke="#fff" stroke-opacity=".1"/>
+  <rect x="380" y="290" width="400" height="310" rx="16" fill="#fff" fill-opacity=".05" stroke="#fff" stroke-opacity=".1"/>
+  <g fill="url(#ac)"><rect x="420" y="480" width="40" height="90" rx="8"/><rect x="480" y="430" width="40" height="140" rx="8"/><rect x="540" y="400" width="40" height="170" rx="8"/><rect x="600" y="450" width="40" height="120" rx="8"/><rect x="660" y="350" width="40" height="220" rx="8"/></g>
+  <rect x="800" y="290" width="230" height="310" rx="16" fill="#fff" fill-opacity=".05" stroke="#fff" stroke-opacity=".1"/>
+  <g fill="#fff" fill-opacity=".14"><rect x="830" y="330" width="170" height="10" rx="5"/><rect x="830" y="365" width="140" height="10" rx="5"/><rect x="830" y="400" width="160" height="10" rx="5"/></g>
+</svg>

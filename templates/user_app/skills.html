@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Skills{% endblock %}
+{% block meta_description %}Programming languages, frameworks, databases and tools I work with.{% endblock %}
+
+{% block vendor_js %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>{% endblock %}
+
+{% block content %}
+{% include "components/page_hero.html" with crumb="Skills" eyebrow="Skills" title="A toolbox for" accent="real-world software" text="Filter by category, or scan the radar to see where my strengths cluster." %}
+
+{# ===== OVERVIEW: radar + category averages ===== #}
+<section class="section pt-0">
+  <div class="container-xl">
+    <div class="row g-4 align-items-stretch">
+      <div class="col-lg-6" data-aos="fade-right">
+        <div class="chart-card card-x card-flat h-100">
+          <h2 class="h5 mb-3">Proficiency radar</h2>
+          <div class="chart-box"><canvas id="skill-radar" role="img" aria-label="Radar chart of average proficiency per skill category"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-6" data-aos="fade-left">
+        <div class="chart-card card-x card-flat h-100">
+          <h2 class="h5 mb-4">Category averages</h2>
+          {% for cat in skill_categories %}
+            <div class="cat-row">
+              <header><span>{{ cat.name }}</span><span>{{ cat.average }}%</span></header>
+              <div class="meter" style="--level: {{ cat.average }}%"><span></span></div>
+            </div>
+          {% empty %}
+            {% include "components/empty_state.html" with icon="layers" message="Category averages will appear here once skills are added." %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ===== ALL SKILLS with category filter ===== #}
+<section class="section pt-0">
+  <div class="container-xl">
+    {% include "components/section_header.html" with eyebrow="Everything" title="All" accent="skills" %}
+    <div class="filter-bar" role="group" aria-label="Filter skills by category" data-filter-bar data-target="#skill-grid">
+      <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All</button>
+      {% for cat in skill_categories %}
+        <button type="button" class="filter-btn" data-filter="{{ cat.slug }}" aria-pressed="false">{{ cat.name }}</button>
+      {% endfor %}
+    </div>
+    <div>
+      <div class="grid-auto grid-auto--sm" id="skill-grid">
+        {% for category in skill_categories %}
+          {% for skill in category.skills %}
+            <div class="skill-item" data-category="{{ category.slug }}" data-aos="fade-up">
+              <article class="skill-card card-x">
+                <div class="skill-top">
+                  <span class="skill-ico"><i data-lucide="{{ skill.icon|default:'code' }}"></i></span>
+                  <div><h3 class="skill-name">{{ skill.name }}</h3><span class="skill-cat">{{ category.name }}</span></div>
+                  <span class="skill-pct">{% if skill.proficiency_level %}{{ skill.get_proficiency_level_display }}{% endif %}</span>
+                </div>
+                <div class="meter" role="progressbar" aria-valuenow="{{ skill.level }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ skill.name }} proficiency" style="--level: {{ skill.level }}%"><span></span></div>
+              </article>
+            </div>
+          {% endfor %}
+        {% empty %}
+          {% include "components/empty_state.html" with icon="layers" message="Skills will appear here once they are added in the admin panel." %}
+        {% endfor %}
+      </div>
+      <p class="filter-empty" data-filter-empty hidden>No skills in this category yet.</p>
+    </div>
+  </div>
+</section>
+
+{{ skill_chart|json_script:"skill-chart-data" }}
+{% endblock %}

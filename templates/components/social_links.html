@@ -1,0 +1,5 @@
+<ul class="social-links" aria-label="Social links">
+  {% if profile.github_url %}<li><a href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile"><i data-lucide="github"></i></a></li>{% endif %}
+  {% if profile.linkedin_url %}<li><a href="{{ profile.linkedin_url }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile"><i data-lucide="linkedin"></i></a></li>{% endif %}
+  {% if profile.email %}<li><a href="mailto:{{ profile.email }}" aria-label="Send an email"><i data-lucide="mail"></i></a></li>{% endif %}
+</ul>

@@ -1,0 +1,29 @@
+{% comment %}Requires `exp`. Pass full=True to show responsibilities and achievements.{% endcomment %}
+<article class="exp-card card-x">
+  <header class="exp-head">
+    <div>
+      <h3 class="exp-role">{{ exp.role }}</h3>
+      <p class="exp-company">{{ exp.company }}{% if exp.location %} · {{ exp.location }}{% endif %}</p>
+    </div>
+    <span class="exp-period"><i data-lucide="calendar"></i>{{ exp.start_date|date:"M Y" }} – {% if exp.is_current %}Present{% else %}{{ exp.end_date|date:"M Y" }}{% endif %}</span>
+  </header>
+  {% if exp.summary %}<p class="exp-summary">{{ exp.summary }}</p>{% endif %}
+  {% if full %}
+    {% if exp.responsibilities_list %}
+      <h4 class="mini-title">Responsibilities</h4>
+      <ul class="check-list">{% for item in exp.responsibilities_list %}<li>{{ item }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if exp.achievements %}
+      <h4 class="mini-title">Achievements</h4>
+      <ul class="check-list">{% for item in exp.achievements %}<li>{{ item }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if exp.technologies_list %}<h4 class="mini-title">Technologies used</h4>{% endif %}
+  {% endif %}
+  {% if exp.technologies_list %}
+    <ul class="tag-list{% if not full %} mt-3{% endif %}">{% for tech in exp.technologies_list %}<li class="tag">{{ tech }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if full and exp.projects_contributed.all %}
+    <h4 class="mini-title">Projects contributed to</h4>
+    <ul class="tag-list">{% for proj in exp.projects_contributed.all %}<li><a class="tag" href="{% url 'user_app:project_detail' proj.slug %}">{{ proj.title }}</a></li>{% endfor %}</ul>
+  {% endif %}
+</article>

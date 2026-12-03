@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}About{% endblock %}
+{% block meta_description %}{% firstof profile.about_intro profile.short_intro "About me" as meta_desc %}{{ meta_desc|truncatechars:155 }}{% endblock %}
+
+{% block content %}
+{% include "components/page_hero.html" with crumb="About" eyebrow="About me" title="Engineering with a" accent="builder’s mindset" text="Who I am, what I’m aiming for, and how I got here." %}
+
+{# ===== INTRODUCTION ===== #}
+<section class="section pt-0">
+  <div class="container-xl">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-5" data-aos="fade-right">
+        <div class="about-photo">
+          <img src="{% include 'components/media_src.html' with file=profile.photo fallback='images/profile-placeholder.svg' %}" alt="Portrait of {{ profile.full_name }}" width="420" height="525" loading="lazy">
+        </div>
+      </div>
+      <div class="col-lg-7" data-aos="fade-left">
+        <span class="eyebrow">Professional introduction</span>
+        <h2 class="section-title">Hi, I’m {{ profile.full_name }}.</h2>
+        <div class="prose">{{ profile.about_intro|linebreaks }}</div>
+        <ul class="fact-list">
+          {% if profile.location %}<li><i data-lucide="map-pin"></i>{{ profile.location }}</li>{% endif %}
+          {% with edu=educations.0 %}{% if edu %}<li><i data-lucide="graduation-cap"></i>{{ edu.degree }}, {{ edu.field }} — {{ edu.institution }}</li>{% endif %}{% endwith %}
+          {% if profile.email %}<li><i data-lucide="mail"></i><a href="mailto:{{ profile.email }}">{{ profile.email }}</a></li>{% endif %}
+          {% if profile.availability %}<li><i data-lucide="briefcase"></i>{{ profile.availability }}</li>{% endif %}
+        </ul>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          {% if has_resume %}<a class="btn-x btn-x--primary" href="{% url 'user_app:resume_download' %}" data-no-transition download><i data-lucide="download"></i>Download Resume</a>{% endif %}
+          <a class="btn-x {% if has_resume %}btn-x--ghost{% else %}btn-x--primary{% endif %}" href="{% url 'user_app:contact' %}">Get in touch <i data-lucide="arrow-right"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ===== CAREER OBJECTIVE ===== #}
+<section class="section pt-0">
+  <div class="container-xl">
+    <div class="objective card-x card-flat" data-aos="fade-up">
+      <span class="eyebrow">Career objective</span>
+      <blockquote>{{ profile.career_objective }}</blockquote>
+    </div>
+  </div>
+</section>
+
+{# ===== EDUCATION SNAPSHOT ===== #}
+{% if educations %}
+<section class="section pt-0">
+  <div class="container-xl">
+    <div class="section-split">
+      {% include "components/section_header.html" with eyebrow="Education" title="Academic" accent="foundation" %}
+      <a class="btn-x btn-x--ghost" href="{% url 'user_app:education' %}">Education details <i data-lucide="arrow-right"></i></a>
+    </div>
+    <div class="grid-auto">
+      {% for edu in educations %}
+        <div data-aos="fade-up">
+          <article class="edu-card card-x">
+            <span class="ico-badge"><i data-lucide="graduation-cap"></i></span>
+            <div>
+              <h3>{{ edu.degree }}</h3>
+              <p class="exp-company mb-1">{{ edu.institution }}</p>
+              <p class="mb-0 cell-muted">{{ edu.field }} · {{ edu.start_year }} – {{ edu.end_year }}</p>
+            </div>
+          </article>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ===== TECHNICAL INTERESTS ===== #}
+<section class="section pt-0">
+  <div class="container-xl">
+    {% include "components/section_header.html" with eyebrow="Technical interests" title="What keeps me" accent="curious" text="The problems I enjoy digging into beyond the day job." %}
+    <div class="grid-auto grid-auto--sm">
+      {% for item in interests %}
+        <div data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+          <article class="strength-card card-x">
+            <span class="ico-badge"><i data-lucide="{{ item.icon|default:'sparkles' }}"></i></span>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.text }}</p>
+          </article>
+        </div>
+      {% empty %}
+        {% include "components/empty_state.html" with icon="sparkles" message="Technical interests will appear here once they are added." %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ===== DEVELOPER JOURNEY ===== #}
+<section class="section pt-0">
+  <div class="container-xl">
+    {% include "components/section_header.html" with eyebrow="Developer journey" title="How I got" accent="here" %}
+    <div class="timeline">
+      {% for step in journey %}
+        <div class="tl-item" data-aos="fade-up">
+          <article class="exp-card card-x">
+            <header class="exp-head"><h3 class="exp-role">{{ step.title }}</h3><span class="exp-period">{{ step.period }}</span></header>
+            <p class="exp-summary mb-0">{{ step.text }}</p>
+          </article>
+        </div>
+      {% empty %}
+        {% include "components/empty_state.html" with icon="route" message="The developer journey will appear here once it is added." %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ===== STRENGTHS ===== #}
+<section class="section pt-0">
+  <div class="container-xl">
+    {% include "components/section_header.html" with eyebrow="Personal strengths" title="How I" accent="work" %}
+    <div class="grid-auto grid-auto--sm">
+      {% for item in strengths %}
+        <div data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+          <article class="strength-card card-x">
+            <span class="ico-badge"><i data-lucide="{{ item.icon|default:'zap' }}"></i></span>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.text }}</p>
+          </article>
+        </div>
+      {% empty %}
+        {% include "components/empty_state.html" with icon="zap" message="Personal strengths will appear here once they are added." %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ===== HIGHLIGHTS ===== #}
+<section class="section pt-0">
+  <div class="container-xl">
+    {% include "components/section_header.html" with eyebrow="Professional highlights" title="At a" accent="glance" %}
+    <div class="grid-auto grid-auto--sm">
+      {% for item in highlights %}
+        <div data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+          <article class="strength-card card-x">
+            <span class="ico-badge"><i data-lucide="{{ item.icon|default:'award' }}"></i></span>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.text }}</p>
+          </article>
+        </div>
+      {% empty %}
+        {% include "components/empty_state.html" with icon="award" message="Professional highlights will appear here once they are added." %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if knowledge_topics %}
+<section class="section pt-0">
+  <div class="container-xl">
+    {% include "components/section_header.html" with eyebrow="Engineering notes" title="Technical" accent="knowledge" text="Core Python, Django, database, and backend architecture topics I work with." %}
+    <div class="grid-auto grid-auto--sm">
+      {% for topic in knowledge_topics %}
+        <div data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+          <article class="strength-card card-x">
+            <span class="ico-badge"><i data-lucide="{{ topic.icon|default:'book-open' }}"></i></span>
+            <h3>{{ topic.title }}</h3>
+            <p class="mb-2">{{ topic.summary }}</p>
+            <div class="small cell-muted">{{ topic.content|linebreaks }}</div>
+          </article>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

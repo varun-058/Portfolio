@@ -1,0 +1,6 @@
+{% comment %}Usage: {% include "components/section_header.html" with eyebrow="..." title="..." accent="..." text="..." align="center" %}{% endcomment %}
+<div class="section-head{% if align == 'center' %} is-center{% endif %}" data-aos="fade-up">
+  {% if eyebrow %}<span class="eyebrow">{{ eyebrow }}</span>{% endif %}
+  <h2 class="section-title">{{ title }}{% if accent %} <span class="gradient-text">{{ accent }}</span>{% endif %}</h2>
+  {% if text %}<p class="section-text">{{ text }}</p>{% endif %}
+</div>

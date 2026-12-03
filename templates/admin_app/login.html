@@ -1,0 +1,69 @@
+{% extends "admin_app/base_admin.html" %}
+{% load static %}
+
+{% block page_title %}Sign in{% endblock %}
+
+{% block body %}
+<div class="bg-fx" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span></div>
+<div class="auth-wrap">
+  <aside class="auth-aside" aria-hidden="true">
+    <a class="sidebar-brand border-0 p-0" href="{% url 'user_app:home' %}" tabindex="-1">
+      <img src="{% static 'images/logo.svg' %}" alt="" width="38" height="38">
+      <span><strong class="text-white">Portfolio</strong><small>Admin console</small></span>
+    </a>
+    <div>
+      <h2>Manage your portfolio <span class="gradient-text">in one place.</span></h2>
+      <p>Update your profile, projects, skills and résumé. Changes appear on the public site as soon as they are saved.</p>
+      <ul class="auth-points">
+        <li><i data-lucide="folder-kanban"></i>Projects, skills and experience</li>
+        <li><i data-lucide="file-text"></i>Résumé and contact details</li>
+        <li><i data-lucide="shield-check"></i>Private, staff-only access</li>
+      </ul>
+    </div>
+    <small>© {% now "Y" %} Portfolio admin</small>
+  </aside>
+
+  <main class="auth-main" id="main">
+    <div class="auth-card panel">
+      <div class="d-flex justify-content-between align-items-start mb-4">
+        <div>
+          <h1>Welcome back</h1>
+          <p class="cell-muted mb-0">Sign in to manage your portfolio.</p>
+        </div>
+        <button type="button" class="icon-btn" data-theme-toggle aria-pressed="false" aria-label="Switch to light theme">
+          <i data-lucide="sun" class="ico-sun"></i><i data-lucide="moon" class="ico-moon"></i>
+        </button>
+      </div>
+
+      {% if form.errors %}
+        <div class="alert alert-danger" role="alert">That username and password didn’t match. Please try again.</div>
+      {% endif %}
+
+      <form method="post" class="needs-validation" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="mb-3">
+          <label class="form-label" for="id_username">Username</label>
+          <input class="form-control" type="text" name="username" id="id_username" autocomplete="username" autofocus required>
+          <div class="invalid-feedback">Please enter your username.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="id_password">Password</label>
+          <div class="password-field">
+            <input class="form-control" type="password" name="password" id="id_password" autocomplete="current-password" required>
+            <button type="button" data-toggle-password aria-label="Show password" aria-pressed="false"><i data-lucide="eye"></i></button>
+          </div>
+          <div class="invalid-feedback">Please enter your password.</div>
+        </div>
+        <div class="form-check mb-4">
+          <input class="form-check-input" type="checkbox" name="remember" id="id_remember" value="1">
+          <label class="form-check-label cell-muted" for="id_remember">Keep me signed in on this device</label>
+        </div>
+        <button type="submit" class="btn-x btn-x--primary w-100"><i data-lucide="log-in"></i>Sign in</button>
+      </form>
+
+      <p class="text-center mt-4 mb-0"><a class="link-arrow justify-content-center m-0" href="{% url 'user_app:home' %}"><i data-lucide="arrow-left"></i>Back to portfolio</a></p>
+    </div>
+  </main>
+</div>
+{% endblock %}

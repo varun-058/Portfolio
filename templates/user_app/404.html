@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Page not found{% endblock %}
+
+{% block content %}
+<section class="nf-wrap">
+  <div class="container-xl">
+    <p class="eyebrow justify-content-center" data-aos="fade-up">Error 404</p>
+    <h1 class="nf-code" aria-label="404"><span>404</span></h1>
+    <h2 class="h3 mb-3">This page wandered off the map.</h2>
+    <p>The link may be broken, or the page may have moved. Let’s get you back on track.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+      <a class="btn-x btn-x--primary" href="{% url 'user_app:home' %}"><i data-lucide="home"></i>Back to home</a>
+      <a class="btn-x btn-x--ghost" href="{% url 'user_app:projects' %}">Browse projects <i data-lucide="arrow-right"></i></a>
+    </div>
+  </div>
+</section>
+{% endblock %}

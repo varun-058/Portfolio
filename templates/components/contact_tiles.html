@@ -1,0 +1,30 @@
+<ul class="contact-tiles">
+  {% if profile.email %}
+  <li class="contact-tile">
+    <span class="ico-badge"><i data-lucide="mail"></i></span>
+    <div><small>Email</small><a href="mailto:{{ profile.email }}">{{ profile.email }}</a></div>
+    <div class="tile-actions"><button type="button" class="icon-btn" data-copy="{{ profile.email }}" aria-label="Copy email address"><i data-lucide="copy"></i></button></div>
+  </li>
+  {% endif %}
+  {% if profile.linkedin_url %}
+  <li class="contact-tile">
+    <span class="ico-badge"><i data-lucide="linkedin"></i></span>
+    <div><small>LinkedIn</small><a href="{{ profile.linkedin_url }}" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></div>
+    <div class="tile-actions"><a class="icon-btn" href="{{ profile.linkedin_url }}" target="_blank" rel="noopener noreferrer" aria-label="Open LinkedIn profile"><i data-lucide="arrow-up-right"></i></a></div>
+  </li>
+  {% endif %}
+  {% if profile.github_url %}
+  <li class="contact-tile">
+    <span class="ico-badge"><i data-lucide="github"></i></span>
+    <div><small>GitHub</small><a href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer">Browse my repositories</a></div>
+    <div class="tile-actions"><a class="icon-btn" href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub profile"><i data-lucide="arrow-up-right"></i></a></div>
+  </li>
+  {% endif %}
+  {% if profile.location %}
+  <li class="contact-tile">
+    <span class="ico-badge"><i data-lucide="map-pin"></i></span>
+    <div><small>Location</small><strong>{{ profile.location }}</strong></div>
+    <div class="tile-actions"><a class="icon-btn" href="https://www.google.com/maps/search/?api=1&amp;query={{ profile.location|urlencode }}" target="_blank" rel="noopener noreferrer" aria-label="View location on a map"><i data-lucide="arrow-up-right"></i></a></div>
+  </li>
+  {% endif %}
+</ul>

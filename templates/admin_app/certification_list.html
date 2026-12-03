@@ -1,0 +1,71 @@
+{% extends "admin_app/base_admin.html" %}
+{% load static %}
+
+{% block page_title %}Certifications{% endblock %}
+{% block page_heading %}Certifications{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div><h1>Certifications</h1><p>Credentials shown as cards on the certifications page.</p></div>
+  <button type="button" class="btn-x btn-x--primary" data-bs-toggle="modal" data-bs-target="#certModal" data-mode="add"><i data-lucide="plus"></i>Add certification</button>
+</div>
+
+<section class="panel">
+  {% include "admin_app/partials/table_toolbar.html" with target="#cert-table" placeholder="Search by title or issuer…" %}
+  <div class="table-responsive">
+    <table class="table table-x" id="cert-table">
+      <thead><tr><th scope="col">Certification</th><th scope="col">Issuer</th><th scope="col">Completed</th><th scope="col">Credential</th><th scope="col" class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for cert in certifications %}
+          <tr>
+            <td><div class="cell-main"><span class="ico-badge" style="width:38px;height:38px"><i data-lucide="badge-check"></i></span><div><strong>{{ cert.title }}</strong>{% if cert.credential_id %}<small>ID: {{ cert.credential_id }}</small>{% endif %}</div></div></td>
+            <td class="cell-muted">{{ cert.issuer }}</td>
+            <td class="cell-muted">{{ cert.issue_date|date:"M Y" }}</td>
+            <td>{% if cert.credential_url %}<a class="link-arrow m-0" href="{{ cert.credential_url }}" target="_blank" rel="noopener noreferrer">Open <i data-lucide="arrow-up-right"></i></a>{% else %}<span class="cell-muted">—</span>{% endif %}</td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="btn-icon" aria-label="Edit {{ cert.title }}"
+                        data-bs-toggle="modal" data-bs-target="#certModal" data-mode="edit" data-id="{{ cert.pk }}"
+                        data-field-title="{{ cert.title }}" data-field-issuer="{{ cert.issuer }}" data-field-issue_date="{{ cert.issue_date|date:'Y-m-d' }}"
+                        data-field-credential_id="{{ cert.credential_id }}" data-field-credential_url="{{ cert.credential_url }}"
+                        {% if cert.image %}data-preview-url="{{ cert.image.url }}"{% endif %}><i data-lucide="pencil"></i></button>
+                <button type="button" class="btn-icon is-danger" aria-label="Delete {{ cert.title }}"
+                        data-bs-toggle="modal" data-bs-target="#deleteModal" data-delete-id="{{ cert.pk }}" data-delete-name="{{ cert.title }}"><i data-lucide="trash-2"></i></button>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+        <tr class="no-results" data-no-results hidden><td colspan="5">{% if certifications %}No certifications match your search.{% else %}No certifications yet — use “Add certification” to create the first one.{% endif %}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  {% include "admin_app/partials/pagination.html" %}
+</section>
+
+<div class="modal fade" id="certModal" tabindex="-1" aria-labelledby="certModalLabel" aria-hidden="true" data-item-modal data-add-title="Add certification" data-edit-title="Edit certification">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+    <form class="modal-content needs-validation" method="post" enctype="multipart/form-data" action="" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="action" value="save">
+      <input type="hidden" name="object_id" value="">
+      <div class="modal-header"><h2 class="modal-title" id="certModalLabel" data-modal-title>Add certification</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-8"><label class="form-label" for="ce-title">Certification title</label><input class="form-control" id="ce-title" name="title" required></div>
+          <div class="col-md-4"><label class="form-label" for="ce-date">Completion date</label><input class="form-control" id="ce-date" name="issue_date" type="date" required></div>
+          <div class="col-md-6"><label class="form-label" for="ce-issuer">Issuing organisation</label><input class="form-control" id="ce-issuer" name="issuer" required></div>
+          <div class="col-md-6"><label class="form-label" for="ce-id">Credential ID</label><input class="form-control" id="ce-id" name="credential_id"></div>
+          <div class="col-12"><label class="form-label" for="ce-url">Credential URL</label><input class="form-control" id="ce-url" name="credential_url" type="url" placeholder="https://…"></div>
+          <div class="col-12">
+            <label class="form-label">Certificate image (optional)</label>
+            {% include "admin_app/partials/image_upload.html" with name="image" field_id="ce-image" label="Certificate image" hint="PNG or JPG, max 5 MB" %}
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn-x btn-x--ghost btn-x--sm" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn-x btn-x--primary btn-x--sm"><i data-lucide="save"></i>Save certification</button></div>
+    </form>
+  </div>
+</div>
+
+{% include "admin_app/partials/delete_modal.html" %}
+{% endblock %}

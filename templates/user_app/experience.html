@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Experience{% endblock %}
+{% block meta_description %}Professional experience, internships, responsibilities and technologies used.{% endblock %}
+
+{% block content %}
+{% include "components/page_hero.html" with crumb="Experience" eyebrow="Experience" title="Professional" accent="journey" text="Internships and roles where I’ve shipped real features, with the responsibilities and technologies behind each." %}
+
+<section class="section pt-0">
+  <div class="container-xl">
+    <div class="timeline">
+      {% for exp in experiences %}
+        <div class="tl-item" data-aos="fade-up">{% include "components/experience_card.html" with full=True %}</div>
+      {% empty %}
+        {% include "components/empty_state.html" with icon="briefcase" message="Professional experience will appear here once it is added in the admin panel." %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="container-xl">
+    <div class="cta-panel card-x" data-aos="fade-up">
+      <div class="cta-copy">
+        <span class="eyebrow">Next chapter</span>
+        <h2>Looking for a <span class="gradient-text">Python developer</span>?</h2>
+        <p>Download my résumé for the full picture, or reach out and let’s talk.</p>
+        <div class="d-flex flex-wrap gap-2">
+          {% if has_resume %}<a class="btn-x btn-x--primary" href="{% url 'user_app:resume_download' %}" data-no-transition download><i data-lucide="download"></i>Download Resume</a>{% endif %}
+          <a class="btn-x {% if has_resume %}btn-x--ghost{% else %}btn-x--primary{% endif %}" href="{% url 'user_app:contact' %}">Contact me <i data-lucide="arrow-right"></i></a>
+        </div>
+      </div>
+      {% include "components/contact_tiles.html" %}
+    </div>
+  </div>
+</section>
+{% endblock %}

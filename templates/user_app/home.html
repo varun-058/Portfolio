@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Home{% endblock %}
+{% block structured_data %}{% if person_json_ld %}<script type="application/ld+json">{{ person_json_ld|safe }}</script>{% endif %}{% endblock %}
+
+{% block content %}
+{# ===== HERO ===== #}
+<section class="hero" aria-labelledby="hero-heading">
+  <div class="container-xl">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7 order-2 order-lg-1">
+        <span class="status-pill" data-hero-item><span class="pulse" aria-hidden="true"></span>{{ profile.availability|default:"Open to new opportunities" }}</span>
+        <p class="hero-hello" data-hero-item>Hello, I’m</p>
+        <h1 class="hero-title" id="hero-heading" data-hero-item><span class="gradient-text">{{ profile.full_name }}</span></h1>
+        <p class="hero-role" data-hero-item>
+          <span class="role-prefix" aria-hidden="true">&gt;</span>
+          <span class="role-typed" data-typed="hero-roles">{% firstof roles.0 profile.headline "Developer" %}</span>
+          <span class="caret" aria-hidden="true"></span>
+        </p>
+        <p class="hero-intro" data-hero-item>{{ profile.short_intro|default:"Python and Django developer focused on backend architecture, relational databases, and dependable full-stack web applications." }}</p>
+        <div class="hero-cta" data-hero-item>
+          <a class="btn-x btn-x--primary" href="{% url 'user_app:projects' %}">View Projects <i data-lucide="arrow-right"></i></a>
+          {% if has_resume %}
+            <a class="btn-x btn-x--ghost" href="{% url 'user_app:resume_download' %}" data-no-transition download><i data-lucide="download"></i>Download Resume</a>
+            <a class="btn-x btn-x--ghost" href="{% url 'user_app:resume_view' %}" target="_blank" rel="noopener"><i data-lucide="eye"></i>View Resume</a>
+          {% endif %}
+          <a class="btn-x btn-x--ghost" href="{% url 'user_app:contact' %}">Contact Me</a>
+        </div>
+        <div data-hero-item>{% include "components/social_links.html" %}</div>
+      </div>
+
+      <div class="col-lg-5 order-1 order-lg-2">
+        <div class="hero-visual" data-hero-item data-parallax="-5">
+          <div class="photo-wrap">
+            <span class="photo-ring" aria-hidden="true"></span>
+            <img class="photo" src="{% include 'components/media_src.html' with file=profile.photo fallback='images/profile-placeholder.svg' %}" alt="Portrait of {{ profile.full_name }}" width="440" height="440">
+          </div>
+          {% for chip in hero_chips|slice:":3" %}
+            <span class="float-chip chip-{{ forloop.counter }}"><i data-lucide="{{ chip.icon|default:'code' }}"></i>{{ chip.label }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <a class="scroll-cue" href="#stats" aria-label="Scroll to content"><span></span></a>
+</section>
+
+{# ===== STATS ===== #}
+<section class="stats-strip" id="stats" aria-label="Highlights">
+  <div class="container-xl">
+    <div class="stats-grid card-x">
+      {% for stat in stats %}
+        <div class="stat" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+          <span class="stat-num"><span data-count="{{ stat.value }}" data-suffix="{{ stat.suffix }}">{{ stat.value }}{{ stat.suffix }}</span></span>
+          <span class="stat-label">{{ stat.label }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ===== FEATURED PROJECTS ===== #}
+<section class="section" id="featured">
+  <div class="container-xl">
+    <div class="section-split">
+      {% include "components/section_header.html" with eyebrow="Featured work" title="Projects that" accent="show how I think" text="A selection of builds across web development, machine learning and security." %}
+      <a class="btn-x btn-x--ghost" href="{% url 'user_app:projects' %}">All projects <i data-lucide="arrow-right"></i></a>
+    </div>
+    <div class="grid-auto">
+      {% for project in featured_projects %}
+        {% include "components/project_card.html" %}
+      {% empty %}
+        {% include "components/empty_state.html" with icon="folder-open" message="Featured projects will appear here once they are added in the admin panel." %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ===== SKILLS OVERVIEW ===== #}
+<section class="section" id="skills-overview">
+  <div class="container-xl">
+    <div class="section-split">
+      {% include "components/section_header.html" with eyebrow="Toolbox" title="A stack built for" accent="shipping reliably" text="Languages, frameworks and tools I reach for every day." %}
+      <a class="btn-x btn-x--ghost" href="{% url 'user_app:skills' %}">Explore all skills <i data-lucide="arrow-right"></i></a>
+    </div>
+    <div class="grid-auto">
+      {% for cat in skill_categories|slice:":6" %}
+        <div data-aos="fade-up">
+          <article class="skill-cat-card card-x">
+            <span class="skill-ico"><i data-lucide="{{ cat.icon|default:'layers' }}"></i></span>
+            <h3>{{ cat.name }}</h3>
+            <ul class="tag-list">{% for skill in cat.skills|slice:":6" %}<li class="tag">{{ skill.name }}</li>{% endfor %}</ul>
+            <span class="cat-count">{{ cat.skills|length }} skill{{ cat.skills|length|pluralize }}</span>
+          </article>
+        </div>
+      {% empty %}
+        {% include "components/empty_state.html" with icon="layers" message="Skill categories will appear here once they are added." %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ===== EXPERIENCE PREVIEW ===== #}
+<section class="section" id="experience-preview">
+  <div class="container-xl">
+    <div class="section-split">
+      {% include "components/section_header.html" with eyebrow="Experience" title="Where I’ve been" accent="building" text="Hands-on, professional work with real codebases and real users." %}
+      <a class="btn-x btn-x--ghost" href="{% url 'user_app:experience' %}">Full timeline <i data-lucide="arrow-right"></i></a>
+    </div>
+    <div class="timeline">
+      {% for exp in latest_experience %}
+        <div class="tl-item" data-aos="fade-up">{% include "components/experience_card.html" %}</div>
+      {% empty %}
+        {% include "components/empty_state.html" with icon="briefcase" message="Professional experience will appear here once it is added." %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ===== DEVELOPER CORNER: terminal + code ===== #}
+<section class="section" id="dev-corner">
+  <div class="container-xl">
+    {% include "components/section_header.html" with eyebrow="Developer corner" title="Poke around my" accent="terminal" text="Type a command, or tap a shortcut. It’s a tiny interactive way to get to know me." %}
+    <div class="row g-4 align-items-stretch">
+      <div class="col-lg-7" data-aos="fade-right">
+        <div class="terminal" data-terminal
+             data-name="{{ profile.full_name }}" data-role="{% firstof roles.0 profile.headline 'Developer' %}" data-location="{{ profile.location }}"
+             data-email="{{ profile.email }}" data-github="{{ profile.github_url }}" data-linkedin="{{ profile.linkedin_url }}"
+             data-projects="{% for p in featured_projects %}{{ p.title }}{% if not forloop.last %}|{% endif %}{% endfor %}"
+             data-skills="{% for s in stack_highlights %}{{ s }}{% if not forloop.last %}|{% endif %}{% endfor %}">
+          <div class="terminal-bar"><span></span><span></span><span></span><b>~/portfolio — bash</b></div>
+          <div class="terminal-body" data-terminal-output role="log" aria-live="polite"></div>
+          <div class="terminal-quick" role="group" aria-label="Terminal shortcuts">
+            <button type="button" data-terminal-cmd="help">help</button>
+            <button type="button" data-terminal-cmd="whoami">whoami</button>
+            <button type="button" data-terminal-cmd="projects">projects</button>
+            <button type="button" data-terminal-cmd="skills">skills</button>
+            <button type="button" data-terminal-cmd="contact">contact</button>
+          </div>
+          <label class="terminal-input">
+            <span class="prompt">visitor@portfolio:~$</span>
+            <input type="text" data-terminal-input autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type 'help'" aria-label="Terminal command">
+          </label>
+        </div>
+      </div>
+      <div class="col-lg-5" data-aos="fade-left">
+        <div class="code-card">
+          <div class="code-bar"><span></span><span></span><span></span><b>developer.py</b></div>
+<pre><code><span class="k">from</span> dataclasses <span class="k">import</span> dataclass
+
+<span class="f">@dataclass</span>
+<span class="k">class</span> <span class="f">Developer</span>:
+    name: <span class="f">str</span> = <span class="s">"{{ profile.full_name }}"</span>
+    role: <span class="f">str</span> = <span class="s">"{% firstof roles.0 profile.headline 'Developer' %}"</span>
+    based_in: <span class="f">str</span> = <span class="s">"{{ profile.location }}"</span>
+    stack: <span class="f">tuple</span> = (<span class="s">{% for s in stack_highlights|slice:":4" %}"{{ s }}"{% if not forloop.last %}</span>, <span class="s">{% endif %}{% endfor %}</span>)
+
+    <span class="k">def</span> <span class="f">build</span>(self, idea):
+        <span class="c"># turn ideas into dependable software</span>
+        <span class="k">return</span> self.ship(idea)
+</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ===== CONTACT ===== #}
+<section class="section" id="contact">
+  <div class="container-xl">
+    <div class="cta-panel card-x" data-aos="fade-up">
+      <div class="cta-copy">
+        <span class="eyebrow">Get in touch</span>
+        <h2>Let’s build something <span class="gradient-text">dependable</span>.</h2>
+        <p>Open to Python and Django roles, internships and collaborations. The fastest way to reach me is email.</p>
+        <div class="d-flex flex-wrap gap-2">
+          {% if profile.email %}<a class="btn-x btn-x--primary" href="mailto:{{ profile.email }}"><i data-lucide="mail"></i>Send an email</a>{% endif %}
+          <a class="btn-x btn-x--ghost" href="{% url 'user_app:contact' %}">More ways to reach me <i data-lucide="arrow-right"></i></a>
+        </div>
+      </div>
+      {% include "components/contact_tiles.html" %}
+    </div>
+  </div>
+</section>
+
+{{ roles|json_script:"hero-roles" }}
+{% endblock %}

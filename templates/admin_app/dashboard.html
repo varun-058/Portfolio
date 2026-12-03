@@ -1,0 +1,116 @@
+{% extends "admin_app/base_admin.html" %}
+{% load static %}
+
+{% block page_title %}Dashboard{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+{% block vendor_js %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Welcome back{% if request.user.get_username %}, {{ request.user.get_username }}{% endif %}</h1>
+    <p>Here’s a quick overview of your portfolio content.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn-x btn-x--ghost" href="{% url 'user_app:home' %}" target="_blank" rel="noopener"><i data-lucide="external-link"></i>View site</a>
+    <a class="btn-x btn-x--primary" href="{% url 'admin_app:project_create' %}"><i data-lucide="plus"></i>New project</a>
+  </div>
+</div>
+
+{# ===== Stat cards ===== #}
+<div class="stat-grid">
+  {% for stat in dashboard_stats %}
+    <div class="stat-card panel">
+      <span class="ico-badge"><i data-lucide="{{ stat.icon|default:'activity' }}"></i></span>
+      <div>
+        <span class="stat-value">{{ stat.value }}</span>
+        <span class="stat-label">{{ stat.label }}</span>
+        {% if stat.hint %}<span class="stat-hint">{{ stat.hint }}</span>{% endif %}
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="row g-4">
+  {# ===== Charts ===== #}
+  <div class="col-xl-4">
+    <section class="panel h-100">
+      <div class="panel-head"><div><h2>Content overview</h2><p>Records by section</p></div></div>
+      <div class="panel-body"><div class="chart-wrap"><canvas id="chart-content" role="img" aria-label="Doughnut chart of content records by section"></canvas></div></div>
+    </section>
+  </div>
+  <div class="col-xl-4">
+    <section class="panel h-100">
+      <div class="panel-head"><div><h2>Skills by category</h2><p>Average proficiency</p></div></div>
+      <div class="panel-body"><div class="chart-wrap"><canvas id="chart-skills" role="img" aria-label="Bar chart of average skill level per category"></canvas></div></div>
+    </section>
+  </div>
+  <div class="col-xl-4">
+    <section class="panel h-100">
+      <div class="panel-head">
+        <div><h2>Portfolio completeness</h2><p>{{ completeness.percent|default:0 }}% complete</p></div>
+      </div>
+      <div class="panel-body">
+        <div class="meter mb-3" style="--level: {{ completeness.percent|default:0 }}%"><span style="width: {{ completeness.percent|default:0 }}%"></span></div>
+        {% for item in completeness.items %}
+          <div class="check-row {% if item.done %}is-done{% else %}is-todo{% endif %}">
+            <i data-lucide="{% if item.done %}circle-check{% else %}circle{% endif %}"></i>
+            <span>{{ item.label }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="row g-4 mt-0">
+  {# ===== Recent projects ===== #}
+  <div class="col-xl-8">
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2>Recent projects</h2><p>Latest updates to your project list</p></div>
+        <a class="btn-x btn-x--ghost btn-x--sm" href="{% url 'admin_app:project_list' %}">Manage all <i data-lucide="arrow-right"></i></a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-x">
+          <thead><tr><th scope="col">Project</th><th scope="col">Category</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for project in recent_projects %}
+              <tr>
+                <td>
+                  <div class="cell-main">
+                    <img class="thumb" src="{% include 'components/media_src.html' with file=project.cover fallback='images/project-placeholder.svg' %}" alt="">
+                    <div><strong>{{ project.title }}</strong><small>/{{ project.slug }}</small></div>
+                  </div>
+                </td>
+                <td class="cell-muted">{{ project.category_obj.name }}</td>
+                <td><span class="status-badge {% if project.is_published %}is-ok{% else %}is-warn{% endif %}">{% if project.is_published %}Published{% else %}Draft{% endif %}</span></td>
+                <td><div class="row-actions"><a class="btn-icon" href="{% url 'admin_app:project_edit' project.pk %}" aria-label="Edit {{ project.title }}"><i data-lucide="pencil"></i></a></div></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="cell-muted text-center py-4">No projects yet — create your first one.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  {# ===== Quick actions ===== #}
+  <div class="col-xl-4">
+    <section class="panel h-100">
+      <div class="panel-head"><div><h2>Quick actions</h2><p>Jump straight to common tasks</p></div></div>
+      <div class="panel-body quick-grid">
+        <a class="quick-link" href="{% url 'admin_app:project_create' %}"><i data-lucide="folder-plus"></i>Add project</a>
+        <a class="quick-link" href="{% url 'admin_app:skills_list' %}"><i data-lucide="code"></i>Update skills</a>
+        <a class="quick-link" href="{% url 'admin_app:experience_list' %}"><i data-lucide="briefcase"></i>Add experience</a>
+        <a class="quick-link" href="{% url 'admin_app:certification_list' %}"><i data-lucide="award"></i>Add certificate</a>
+        <a class="quick-link" href="{% url 'admin_app:resume' %}"><i data-lucide="file-up"></i>Upload résumé</a>
+        <a class="quick-link" href="{% url 'admin_app:contact_info' %}"><i data-lucide="mail"></i>Edit contact</a>
+      </div>
+    </section>
+  </div>
+</div>
+
+{{ dashboard_chart|json_script:"dashboard-chart-data" }}
+{% endblock %}

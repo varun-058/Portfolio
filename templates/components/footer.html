@@ -1,0 +1,45 @@
+<footer class="site-footer">
+  <div class="container-xl">
+    <div class="footer-cta card-x card-flat" data-aos="fade-up">
+      <div>
+        <h2>Have a role or project in mind?</h2>
+        <p>I’m always happy to talk about Python, Django and building things that last.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        {% if profile.email %}<a class="btn-x btn-x--primary" href="mailto:{{ profile.email }}"><i data-lucide="mail"></i>Email me</a>{% endif %}
+        <a class="btn-x btn-x--ghost" href="{% url 'user_app:contact' %}">Contact page <i data-lucide="arrow-right"></i></a>
+      </div>
+    </div>
+
+    <div class="row g-5">
+      <div class="col-lg-5">
+        <a class="brand mb-3" href="{% url 'user_app:home' %}"><span>{{ profile.full_name|default:"Portfolio" }}<i class="brand-dot">.</i></span></a>
+        <p class="footer-about">{{ profile.headline|default:"Developer" }}{% if profile.location %} based in {{ profile.location }}{% endif %}. Building dependable software, one commit at a time.</p>
+        {% include "components/social_links.html" %}
+      </div>
+      <div class="col-6 col-lg-3">
+        <h3 class="footer-title">Explore</h3>
+        <ul class="footer-links">
+          <li><a href="{% url 'user_app:about' %}">About</a></li>
+          <li><a href="{% url 'user_app:skills' %}">Skills</a></li>
+          <li><a href="{% url 'user_app:projects' %}">Projects</a></li>
+          <li><a href="{% url 'user_app:experience' %}">Experience</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-4">
+        <h3 class="footer-title">More</h3>
+        <ul class="footer-links">
+          <li><a href="{% url 'user_app:education' %}">Education</a></li>
+          <li><a href="{% url 'user_app:certifications' %}">Certifications &amp; achievements</a></li>
+          <li><a href="{% url 'user_app:contact' %}">Contact</a></li>
+          {% if has_resume %}<li><a href="{% url 'user_app:resume_download' %}" data-no-transition download>Download résumé</a></li>{% endif %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© {% now "Y" %} {{ profile.full_name|default:"Portfolio" }}. All rights reserved.</span>
+      <span>Built with Django templates, Bootstrap, GSAP &amp; Lucide.</span>
+    </div>
+  </div>
+</footer>

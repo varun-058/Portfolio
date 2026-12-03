@@ -1,0 +1,22 @@
+{% extends "admin_app/base_admin.html" %}
+{% load static %}
+
+{% block page_title %}{{ section_title }}{% endblock %}
+{% block page_heading %}{{ section_title }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ item }}</h1></div>
+  <div class="head-actions">
+    <a class="btn-x btn-x--ghost" href="{% url list_url_name %}"><i data-lucide="arrow-left"></i>Back</a>
+    <a class="btn-x btn-x--primary" href="{% url update_url_name item.pk %}"><i data-lucide="pencil"></i>Edit</a>
+    <a class="btn-x btn-x--danger" href="{% url delete_url_name item.pk %}"><i data-lucide="trash-2"></i>Delete</a>
+  </div>
+</div>
+
+<section class="panel">
+  <div class="panel-body">
+    <p class="mb-0">{{ item }}</p>
+  </div>
+</section>
+{% endblock %}

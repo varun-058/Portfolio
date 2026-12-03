@@ -1,0 +1,20 @@
+{% comment %}Large featured card. Requires a `project` variable in context.{% endcomment %}
+<div data-aos="fade-up">
+  <article class="project-card project-featured card-x">
+    <a class="project-media" href="{% url 'user_app:project_detail' project.slug %}" tabindex="-1" aria-hidden="true">
+      <img src="{% include 'components/media_src.html' with file=project.cover fallback='images/project-placeholder.svg' %}" alt="" loading="lazy" width="800" height="500">
+      <span class="badge-x">Featured</span>
+    </a>
+    <div class="project-body">
+      {% if project.category %}<span class="project-cat">{{ project.category_obj.name }}</span>{% endif %}
+      <h3 class="project-title"><a href="{% url 'user_app:project_detail' project.slug %}">{{ project.title }}</a></h3>
+      <p class="project-text">{{ project.summary }}</p>
+      <ul class="tag-list">{% for tech in project.tech|slice:":6" %}<li class="tag">{{ tech }}</li>{% endfor %}</ul>
+      <div class="project-links">
+        <a class="link-arrow" href="{% url 'user_app:project_detail' project.slug %}">Read case study <i data-lucide="arrow-right"></i></a>
+        {% if project.github_url %}<a class="icon-link" href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ project.title }} source code on GitHub"><i data-lucide="github"></i></a>{% endif %}
+        {% if project.live_url %}<a class="icon-link" href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ project.title }} live demo"><i data-lucide="external-link"></i></a>{% endif %}
+      </div>
+    </div>
+  </article>
+</div>

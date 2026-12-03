@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Projects{% endblock %}
+{% block meta_description %}Selected projects across web development, machine learning and security.{% endblock %}
+
+{% block content %}
+{% include "components/page_hero.html" with crumb="Projects" eyebrow="Projects" title="Things I’ve" accent="designed & built" text="Case studies from web apps to machine learning research. Filter by category or open any project for the full story." %}
+
+{# ===== FEATURED ===== #}
+{% if featured_projects %}
+<section class="section pt-0">
+  <div class="container-xl">
+    {% include "components/section_header.html" with eyebrow="Featured" title="Highlighted" accent="work" %}
+    <div class="row g-4">
+      {% for project in featured_projects|slice:":2" %}
+        <div class="col-xl-6">{% include "components/project_featured.html" %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ===== ALL PROJECTS ===== #}
+<section class="section pt-0">
+  <div class="container-xl">
+    {% include "components/section_header.html" with eyebrow="Archive" title="All" accent="projects" %}
+    <div class="filter-bar" role="group" aria-label="Filter projects by category" data-filter-bar data-target="#project-grid">
+      <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All</button>
+      {% for cat in categories %}
+        <button type="button" class="filter-btn" data-filter="{{ cat.slug }}" aria-pressed="false">{{ cat.name }}</button>
+      {% endfor %}
+    </div>
+    <div>
+      <div class="grid-auto" id="project-grid">
+        {% for project in projects %}
+          {% include "components/project_card.html" %}
+        {% empty %}
+          {% include "components/empty_state.html" with icon="folder-open" message="Projects will appear here once they are added in the admin panel." %}
+        {% endfor %}
+      </div>
+      <p class="filter-empty" data-filter-empty hidden>No projects in this category yet.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

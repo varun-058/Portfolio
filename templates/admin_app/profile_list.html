@@ -1,0 +1,100 @@
+{% extends "admin_app/base_admin.html" %}
+{% load static %}
+
+{% block page_title %}Profile{% endblock %}
+{% block page_heading %}Profile{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div><h1>Profile</h1><p>The name, headline and introduction shown across the public site.</p></div>
+  <button type="button" class="btn-x btn-x--primary" data-bs-toggle="modal" data-bs-target="#profileModal" data-mode="add"><i data-lucide="plus"></i>Add profile</button>
+</div>
+
+<section class="panel">
+  {% include "admin_app/partials/table_toolbar.html" with target="#profile-table" placeholder="Search profiles…" %}
+  <div class="table-responsive">
+    <table class="table table-x" id="profile-table">
+      <thead><tr><th scope="col">Profile</th><th scope="col">Location</th><th scope="col">Email</th><th scope="col">Roles</th><th scope="col" class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for p in profiles %}
+          <tr>
+            <td>
+              <div class="cell-main">
+                <img class="thumb thumb--round" src="{% include 'components/media_src.html' with file=p.photo fallback='images/profile-placeholder.svg' %}" alt="">
+                <div><strong>{{ p.full_name }}</strong><small>{{ p.headline }}</small></div>
+              </div>
+            </td>
+            <td class="cell-muted">{{ p.location }}</td>
+            <td class="cell-muted">{{ p.email }}</td>
+            <td><ul class="tag-list">{% for r in p.roles|slice:":3" %}<li class="tag">{{ r }}</li>{% endfor %}</ul></td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="btn-icon" aria-label="Edit {{ p.full_name }}"
+                        data-bs-toggle="modal" data-bs-target="#profileModal" data-mode="edit" data-id="{{ p.pk }}"
+                        data-field-full_name="{{ p.full_name }}" data-field-headline="{{ p.headline }}" data-field-location="{{ p.location }}"
+                        data-field-availability="{{ p.availability }}" data-field-short_intro="{{ p.short_intro }}"
+                        data-field-about_intro="{{ p.about_intro }}" data-field-career_objective="{{ p.career_objective }}"
+                        data-field-roles="{% for r in p.roles %}{{ r }}{% if not forloop.last %},{% endif %}{% endfor %}"
+                        {% if p.photo %}data-preview-url="{{ p.photo.url }}"{% endif %}><i data-lucide="pencil"></i></button>
+                <button type="button" class="btn-icon is-danger" aria-label="Delete {{ p.full_name }}"
+                        data-bs-toggle="modal" data-bs-target="#deleteModal" data-delete-id="{{ p.pk }}" data-delete-name="{{ p.full_name }}"><i data-lucide="trash-2"></i></button>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+        <tr class="no-results" data-no-results hidden><td colspan="5">{% if profiles %}No profiles match your search.{% else %}No profile yet — use “Add profile” to create one.{% endif %}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  {% include "admin_app/partials/pagination.html" %}
+</section>
+
+{# ===== Add / edit modal ===== #}
+<div class="modal fade" id="profileModal" tabindex="-1" aria-labelledby="profileModalLabel" aria-hidden="true" data-item-modal data-add-title="Add profile" data-edit-title="Edit profile">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+    <form class="modal-content needs-validation" method="post" enctype="multipart/form-data" action="" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="action" value="save">
+      <input type="hidden" name="object_id" value="">
+      <div class="modal-header">
+        <h2 class="modal-title" id="profileModalLabel" data-modal-title>Add profile</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label" for="pf-full_name">Full name</label><input class="form-control" id="pf-full_name" name="full_name" required></div>
+              <div class="col-md-6"><label class="form-label" for="pf-headline">Professional title</label><input class="form-control" id="pf-headline" name="headline" placeholder="Python Developer" required></div>
+              <div class="col-md-6"><label class="form-label" for="pf-location">Location</label><input class="form-control" id="pf-location" name="location"></div>
+              <div class="col-md-6"><label class="form-label" for="pf-availability">Availability message</label><input class="form-control" id="pf-availability" name="availability" placeholder="Open to new opportunities"></div>
+              <div class="col-12">
+                <label class="form-label" for="pf-roles-input">Animated hero roles</label>
+                <div class="tags-input" data-tags-input>
+                  <span class="tags-chips"></span>
+                  <input class="tags-field" id="pf-roles-input" type="text" placeholder="Type a role and press Enter" aria-label="Add role">
+                  <input type="hidden" name="roles" value="">
+                </div>
+                <div class="form-text">These rotate in the typing animation on the home page.</div>
+              </div>
+              <div class="col-12"><label class="form-label" for="pf-short_intro">Short introduction (home hero)</label><textarea class="form-control" id="pf-short_intro" name="short_intro" rows="2" maxlength="240" required></textarea></div>
+              <div class="col-12"><label class="form-label" for="pf-about_intro">About introduction</label><textarea class="form-control" id="pf-about_intro" name="about_intro" rows="4"></textarea><div class="form-text">Separate paragraphs with a blank line.</div></div>
+              <div class="col-12"><label class="form-label" for="pf-career_objective">Career objective</label><textarea class="form-control" id="pf-career_objective" name="career_objective" rows="3"></textarea></div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <label class="form-label">Profile photo</label>
+            {% include "admin_app/partials/image_upload.html" with name="photo" field_id="pf-photo" label="Profile photo" hint="PNG or JPG, max 5 MB" %}
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-x btn-x--ghost btn-x--sm" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn-x btn-x--primary btn-x--sm"><i data-lucide="save"></i>Save profile</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% include "admin_app/partials/delete_modal.html" %}
+{% endblock %}

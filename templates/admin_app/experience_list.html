@@ -1,0 +1,78 @@
+{% extends "admin_app/base_admin.html" %}
+{% load static %}
+
+{% block page_title %}Experience{% endblock %}
+{% block page_heading %}Experience{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div><h1>Experience</h1><p>Internships and roles shown on the experience timeline.</p></div>
+  <button type="button" class="btn-x btn-x--primary" data-bs-toggle="modal" data-bs-target="#experienceModal" data-mode="add"><i data-lucide="plus"></i>Add experience</button>
+</div>
+
+<section class="panel">
+  {% include "admin_app/partials/table_toolbar.html" with target="#experience-table" placeholder="Search by role or company…" %}
+  <div class="table-responsive">
+    <table class="table table-x" id="experience-table">
+      <thead><tr><th scope="col">Role</th><th scope="col">Period</th><th scope="col">Technologies</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for exp in experiences %}
+          <tr>
+            <td><div class="cell-main"><span class="ico-badge" style="width:38px;height:38px"><i data-lucide="briefcase"></i></span><div><strong>{{ exp.role }}</strong><small>{{ exp.company }}</small></div></div></td>
+            <td class="cell-muted">{{ exp.start_date|date:"M Y" }} – {% if exp.is_current %}Present{% else %}{{ exp.end_date|date:"M Y" }}{% endif %}</td>
+            <td><ul class="tag-list">{% for t in exp.technologies_list|slice:":3" %}<li class="tag">{{ t }}</li>{% endfor %}</ul></td>
+            <td><span class="status-badge {% if exp.is_current %}is-ok{% else %}is-muted{% endif %}">{% if exp.is_current %}Current{% else %}Completed{% endif %}</span></td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="btn-icon" aria-label="Edit {{ exp.role }}"
+                        data-bs-toggle="modal" data-bs-target="#experienceModal" data-mode="edit" data-id="{{ exp.pk }}"
+                        data-field-role="{{ exp.role }}" data-field-company="{{ exp.company }}" data-field-location="{{ exp.location }}"
+                        data-field-start_date="{{ exp.start_date|date:'Y-m-d' }}" data-field-end_date="{{ exp.end_date|date:'Y-m-d' }}"
+                        data-field-is_current="{% if exp.is_current %}true{% else %}false{% endif %}" data-field-summary="{{ exp.summary }}"
+                        data-field-responsibilities="{% for r in exp.responsibilities_list %}{{ r }}&#10;{% endfor %}"
+                        data-field-achievements="{% for a in exp.achievements %}{{ a }}&#10;{% endfor %}"
+                        data-field-technologies="{% for t in exp.technologies_list %}{{ t }}{% if not forloop.last %},{% endif %}{% endfor %}"><i data-lucide="pencil"></i></button>
+                <button type="button" class="btn-icon is-danger" aria-label="Delete {{ exp.role }}"
+                        data-bs-toggle="modal" data-bs-target="#deleteModal" data-delete-id="{{ exp.pk }}" data-delete-name="{{ exp.role }} at {{ exp.company }}"><i data-lucide="trash-2"></i></button>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+        <tr class="no-results" data-no-results hidden><td colspan="5">{% if experiences %}No experience matches your search.{% else %}No experience yet — use “Add experience” to create the first entry.{% endif %}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  {% include "admin_app/partials/pagination.html" %}
+</section>
+
+<div class="modal fade" id="experienceModal" tabindex="-1" aria-labelledby="experienceModalLabel" aria-hidden="true" data-item-modal data-add-title="Add experience" data-edit-title="Edit experience">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+    <form class="modal-content needs-validation" method="post" action="" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="action" value="save">
+      <input type="hidden" name="object_id" value="">
+      <div class="modal-header"><h2 class="modal-title" id="experienceModalLabel" data-modal-title>Add experience</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label" for="ex-role">Role / title</label><input class="form-control" id="ex-role" name="role" required></div>
+          <div class="col-md-6"><label class="form-label" for="ex-company">Company</label><input class="form-control" id="ex-company" name="company" required></div>
+          <div class="col-md-4"><label class="form-label" for="ex-location">Location</label><input class="form-control" id="ex-location" name="location"></div>
+          <div class="col-md-4"><label class="form-label" for="ex-start">Start date</label><input class="form-control" id="ex-start" name="start_date" type="date" required></div>
+          <div class="col-md-4"><label class="form-label" for="ex-end">End date</label><input class="form-control" id="ex-end" name="end_date" type="date"></div>
+          <div class="col-12 switch-row"><div><strong>Currently working here</strong><small>Shows “Present” instead of an end date.</small></div><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="is_current" value="true" aria-label="Currently working here"></div></div>
+          <div class="col-12"><label class="form-label" for="ex-summary">Summary</label><textarea class="form-control" id="ex-summary" name="summary" rows="2"></textarea></div>
+          <div class="col-md-6"><label class="form-label" for="ex-resp">Responsibilities</label><textarea class="form-control" id="ex-resp" name="responsibilities" rows="5"></textarea><div class="form-text">One per line.</div></div>
+          <div class="col-md-6"><label class="form-label" for="ex-ach">Achievements</label><textarea class="form-control" id="ex-ach" name="achievements" rows="5"></textarea><div class="form-text">One per line.</div></div>
+          <div class="col-12">
+            <label class="form-label" for="ex-tech-input">Technologies used</label>
+            <div class="tags-input" data-tags-input><span class="tags-chips"></span><input class="tags-field" id="ex-tech-input" type="text" placeholder="Type a technology and press Enter" aria-label="Add technology"><input type="hidden" name="technologies" value=""></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn-x btn-x--ghost btn-x--sm" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn-x btn-x--primary btn-x--sm"><i data-lucide="save"></i>Save experience</button></div>
+    </form>
+  </div>
+</div>
+
+{% include "admin_app/partials/delete_modal.html" %}
+{% endblock %}

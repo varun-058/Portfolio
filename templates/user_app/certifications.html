@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Certifications & Achievements{% endblock %}
+{% block meta_description %}Professional certifications, credentials and achievement highlights.{% endblock %}
+
+{% block content %}
+{% include "components/page_hero.html" with crumb="Certifications" eyebrow="Credentials" title="Certifications &" accent="achievements" text="Verified learning and milestones, with links to the issuing organisations where available." %}
+
+{# ===== CERTIFICATIONS ===== #}
+<section class="section pt-0" id="certifications">
+  <div class="container-xl">
+    {% include "components/section_header.html" with eyebrow="Certifications" title="Verified" accent="learning" %}
+    <div class="grid-auto">
+      {% for cert in certifications %}
+        <div data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+          <article class="cert-card card-x">
+            <span class="ico-badge"><i data-lucide="badge-check"></i></span>
+            <h3>{{ cert.title }}</h3>
+            <p class="cert-issuer">{{ cert.issuer }}</p>
+            <div class="cert-meta">
+              {% if cert.issue_date %}<span>Completed {{ cert.issue_date|date:"M Y" }}</span>{% endif %}
+              {% if cert.credential_id %}<span>ID: {{ cert.credential_id }}</span>{% endif %}
+            </div>
+            {% if cert.description %}<p class="small cell-muted mb-2">{{ cert.description }}</p>{% endif %}
+            {% if cert.skills.all %}
+              <ul class="tag-list mb-3">{% for sk in cert.skills.all %}<li class="tag">{{ sk.name }}</li>{% endfor %}</ul>
+            {% endif %}
+            {% if cert.credential_url %}
+              <a class="link-arrow" href="{{ cert.credential_url }}" target="_blank" rel="noopener noreferrer">View credential <i data-lucide="arrow-up-right"></i></a>
+            {% endif %}
+          </article>
+        </div>
+      {% empty %}
+        {% include "components/empty_state.html" with icon="badge-check" message="Certifications will appear here once they are added in the admin panel." %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ===== ACHIEVEMENTS ===== #}
+<section class="section pt-0" id="achievements">
+  <div class="container-xl">
+    {% include "components/section_header.html" with eyebrow="Achievements" title="Milestones &" accent="highlights" %}
+    <div class="grid-auto">
+      {% for item in achievements %}
+        <div data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+          <article class="ach-card card-x">
+            <span class="ico-badge"><i data-lucide="{{ item.icon|default:'trophy' }}"></i></span>
+            <h3>{{ item.title }}</h3>
+            {% if item.date %}<div class="cert-meta"><span>{{ item.date|date:"M Y" }}</span></div>{% endif %}
+            <p>{{ item.description }}</p>
+          </article>
+        </div>
+      {% empty %}
+        {% include "components/empty_state.html" with icon="trophy" message="Achievements will appear here once they are added in the admin panel." %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

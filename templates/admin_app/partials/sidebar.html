@@ -1,0 +1,34 @@
+{% load static %}{% with current=request.resolver_match.url_name %}
+<aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin navigation">
+  <a class="sidebar-brand" href="{% url 'admin_app:dashboard' %}">
+    <img src="{% static 'images/logo.svg' %}" alt="" width="38" height="38">
+    <span><strong>Portfolio</strong><small>Admin console</small></span>
+  </a>
+
+  <nav class="side-nav">
+    <span class="side-label">Overview</span>
+    <a class="side-link {% if current == 'dashboard' %}is-active{% endif %}" href="{% url 'admin_app:dashboard' %}"{% if current == 'dashboard' %} aria-current="page"{% endif %}><i data-lucide="layout-dashboard"></i>Dashboard</a>
+
+    <span class="side-label">Content</span>
+    <a class="side-link {% if current == 'profile_list' %}is-active{% endif %}" href="{% url 'admin_app:profile_list' %}"{% if current == 'profile_list' %} aria-current="page"{% endif %}><i data-lucide="user"></i>Profile</a>
+    <a class="side-link {% if current == 'skills_list' %}is-active{% endif %}" href="{% url 'admin_app:skills_list' %}"{% if current == 'skills_list' %} aria-current="page"{% endif %}><i data-lucide="code"></i>Skills</a>
+    <a class="side-link {% if current == 'project_list' or current == 'project_create' or current == 'project_edit' %}is-active{% endif %}" href="{% url 'admin_app:project_list' %}"{% if current == 'project_list' %} aria-current="page"{% endif %}><i data-lucide="folder-kanban"></i>Projects</a>
+    <a class="side-link {% if current == 'experience_list' %}is-active{% endif %}" href="{% url 'admin_app:experience_list' %}"{% if current == 'experience_list' %} aria-current="page"{% endif %}><i data-lucide="briefcase"></i>Experience</a>
+    <a class="side-link {% if current == 'education_list' %}is-active{% endif %}" href="{% url 'admin_app:education_list' %}"{% if current == 'education_list' %} aria-current="page"{% endif %}><i data-lucide="graduation-cap"></i>Education</a>
+    <a class="side-link {% if current == 'certification_list' %}is-active{% endif %}" href="{% url 'admin_app:certification_list' %}"{% if current == 'certification_list' %} aria-current="page"{% endif %}><i data-lucide="award"></i>Certifications</a>
+    <a class="side-link {% if current == 'achievement_list' %}is-active{% endif %}" href="{% url 'admin_app:achievement_list' %}"{% if current == 'achievement_list' %} aria-current="page"{% endif %}><i data-lucide="trophy"></i>Achievements</a>
+    <a class="side-link {% if current == 'knowledge_list' %}is-active{% endif %}" href="{% url 'admin_app:knowledge_list' %}"{% if current == 'knowledge_list' %} aria-current="page"{% endif %}><i data-lucide="book-open"></i>Knowledge</a>
+
+    <span class="side-label">Files &amp; contact</span>
+    <a class="side-link {% if current == 'resume' %}is-active{% endif %}" href="{% url 'admin_app:resume' %}"{% if current == 'resume' %} aria-current="page"{% endif %}><i data-lucide="file-text"></i>Resume</a>
+    <a class="side-link {% if current == 'contact_info' %}is-active{% endif %}" href="{% url 'admin_app:contact_info' %}"{% if current == 'contact_info' %} aria-current="page"{% endif %}><i data-lucide="mail"></i>Contact info</a>
+  </nav>
+
+  <div class="side-foot">
+    <a class="side-link" href="{% url 'user_app:home' %}" target="_blank" rel="noopener"><i data-lucide="external-link"></i>View public site</a>
+    <form method="post" action="{% url 'admin_app:logout' %}">{% csrf_token %}
+      <button type="submit" class="side-link"><i data-lucide="log-out"></i>Sign out</button>
+    </form>
+  </div>
+</aside>
+{% endwith %}

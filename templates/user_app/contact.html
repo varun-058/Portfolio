@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Contact{% endblock %}
+{% block meta_description %}Get in touch by email, LinkedIn or GitHub.{% endblock %}
+
+{% block content %}
+{% include "components/page_hero.html" with crumb="Contact" eyebrow="Contact" title="Let’s start a" accent="conversation" text="Email is the fastest way to reach me. You can also find me on LinkedIn and GitHub." %}
+
+<section class="section pt-0">
+  <div class="container-xl">
+    <div class="row g-4">
+      <div class="col-lg-6" data-aos="fade-right">
+        <div class="card-x card-flat info-block h-100">
+          <h2 class="h4 mb-4">Contact information</h2>
+          {% include "components/contact_tiles.html" %}
+          {% if profile.availability %}
+            <p class="mt-4 mb-0 d-flex align-items-center gap-2"><span class="pulse" aria-hidden="true"></span>{{ profile.availability }}</p>
+          {% endif %}
+          <div class="mt-4">{% include "components/social_links.html" %}</div>
+        </div>
+      </div>
+
+      <div class="col-lg-6" data-aos="fade-left">
+        <form class="composer card-x" data-mailto="{{ profile.email }}" novalidate>
+          <h2 class="h4 mb-1">Write me an email</h2>
+          <p class="cell-muted mb-4">This opens your email app with the message filled in — nothing is stored on this site.</p>
+          <div class="row">
+            <div class="col-md-6 field"><label for="c-name">Your name</label><input id="c-name" name="name" type="text" autocomplete="name" required></div>
+            <div class="col-md-6 field"><label for="c-email">Your email</label><input id="c-email" name="email" type="email" autocomplete="email" required></div>
+          </div>
+          <div class="field"><label for="c-subject">Subject</label><input id="c-subject" name="subject" type="text" value="Opportunity for {{ profile.full_name }}" required></div>
+          <div class="field"><label for="c-message">Message</label><textarea id="c-message" name="message" rows="6" required></textarea></div>
+          <button class="btn-x btn-x--primary" type="submit"><i data-lucide="send"></i>Open in email app</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

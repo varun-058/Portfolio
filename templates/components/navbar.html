@@ -1,0 +1,31 @@
+{% load static %}{% with current=request.resolver_match.url_name %}
+<header class="site-nav" id="site-nav">
+  <div class="container-xl nav-inner">
+    <a class="brand" href="{% url 'user_app:home' %}" aria-label="{{ profile.full_name|default:'Portfolio' }} — home">
+      <img src="{% static 'images/logo.svg' %}" alt="" width="34" height="34">
+      <span>{{ profile.full_name|default:"Portfolio" }}<i class="brand-dot">.</i></span>
+    </a>
+
+    <nav class="nav-links" id="nav-menu" aria-label="Primary">
+      <a class="nav-link-x {% if current == 'home' %}is-active{% endif %}" href="{% url 'user_app:home' %}"{% if current == 'home' %} aria-current="page"{% endif %}>Home</a>
+      <a class="nav-link-x {% if current == 'about' %}is-active{% endif %}" href="{% url 'user_app:about' %}"{% if current == 'about' %} aria-current="page"{% endif %}>About</a>
+      <a class="nav-link-x {% if current == 'skills' %}is-active{% endif %}" href="{% url 'user_app:skills' %}"{% if current == 'skills' %} aria-current="page"{% endif %}>Skills</a>
+      <a class="nav-link-x {% if current == 'projects' or current == 'project_detail' %}is-active{% endif %}" href="{% url 'user_app:projects' %}"{% if current == 'projects' or current == 'project_detail' %} aria-current="page"{% endif %}>Projects</a>
+      <a class="nav-link-x {% if current == 'experience' %}is-active{% endif %}" href="{% url 'user_app:experience' %}"{% if current == 'experience' %} aria-current="page"{% endif %}>Experience</a>
+      <a class="nav-link-x {% if current == 'education' %}is-active{% endif %}" href="{% url 'user_app:education' %}"{% if current == 'education' %} aria-current="page"{% endif %}>Education</a>
+      <a class="nav-link-x {% if current == 'certifications' %}is-active{% endif %}" href="{% url 'user_app:certifications' %}"{% if current == 'certifications' %} aria-current="page"{% endif %}>Certifications</a>
+      <a class="nav-link-x {% if current == 'contact' %}is-active{% endif %}" href="{% url 'user_app:contact' %}"{% if current == 'contact' %} aria-current="page"{% endif %}>Contact</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button type="button" class="icon-btn" data-theme-toggle aria-pressed="false" aria-label="Switch to light theme">
+        <i data-lucide="sun" class="ico-sun"></i><i data-lucide="moon" class="ico-moon"></i>
+      </button>
+      <a class="btn-x btn-x--primary btn-x--sm d-none d-xl-inline-flex" href="{% url 'user_app:contact' %}">Let’s talk</a>
+      <button type="button" class="icon-btn nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu">
+        <i data-lucide="menu" class="ico-open"></i><i data-lucide="x" class="ico-close"></i>
+      </button>
+    </div>
+  </div>
+</header>
+{% endwith %}

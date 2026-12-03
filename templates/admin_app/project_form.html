@@ -1,0 +1,205 @@
+{% extends "admin_app/base_admin.html" %}
+{% load static %}
+
+{% block page_title %}{% if project %}Edit project{% else %}New project{% endif %}{% endblock %}
+{% block page_heading %}{% if project %}Edit project{% else %}New project{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% if project %}Edit “{{ project.title }}”{% else %}New project{% endif %}</h1>
+    <p>Everything here appears on the public project card and detail page.</p>
+  </div>
+  <a class="btn-x btn-x--ghost" href="{% url 'admin_app:project_list' %}"><i data-lucide="arrow-left"></i>Back to projects</a>
+</div>
+
+<form method="post" enctype="multipart/form-data" action="" class="needs-validation" novalidate>
+  {% csrf_token %}
+  <div class="row g-4">
+    <div class="col-xl-8">
+      <section class="panel form-section">
+        <div class="panel-head"><div><h2>Basic information</h2></div></div>
+        <div class="panel-body row g-3">
+          <div class="col-md-8"><label class="form-label" for="pr-title">Title</label><input class="form-control" id="pr-title" name="title" value="{{ project.title }}" data-slug-source required></div>
+          <div class="col-md-4"><label class="form-label" for="pr-slug">URL slug</label><input class="form-control" id="pr-slug" name="slug" value="{{ project.slug }}" data-slug-target pattern="[a-z0-9\-]+" required><div class="invalid-feedback">Lowercase letters, numbers and hyphens only.</div></div>
+          <div class="col-md-6">
+            <label class="form-label" for="pr-category">Category</label>
+            <select class="form-select" id="pr-category" name="category" required>
+              <option value="">Select a category…</option>
+              {% for c in categories %}<option value="{{ c.pk }}"{% if project.category == c.pk %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3"><label class="form-label" for="pr-role">Your role</label><input class="form-control" id="pr-role" name="role" value="{{ project.role }}"></div>
+          <div class="col-md-3"><label class="form-label" for="pr-year">Year</label><input class="form-control" id="pr-year" name="year" type="number" min="2000" max="2100" value="{{ project.year|default_if_none:'' }}"></div>
+          <div class="col-md-6"><label class="form-label" for="pr-status">Project status</label><input class="form-control" id="pr-status" name="status" value="{{ project.status }}" placeholder="Completed / In Progress"></div>
+          <div class="col-12">
+            <label class="form-label" for="pr-summary">Short summary</label>
+            <textarea class="form-control" id="pr-summary" name="summary" rows="2" maxlength="220" data-maxlength-counter="pr-summary-count" required>{{ project.summary }}</textarea>
+            <div class="form-text d-flex justify-content-between"><span>Shown on project cards.</span><span id="pr-summary-count"></span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel form-section">
+        <div class="panel-head"><div><h2>Case study content</h2></div></div>
+        <div class="panel-body row g-3">
+          <div class="col-12"><label class="form-label" for="pr-description">Description</label><textarea class="form-control" id="pr-description" name="description" rows="6">{{ project.description }}</textarea><div class="form-text">Separate paragraphs with a blank line.</div></div>
+          <div class="col-12"><label class="form-label" for="pr-objectives">Project objectives</label><textarea class="form-control" id="pr-objectives" name="objectives" rows="3">{{ project.objectives }}</textarea></div>
+          <div class="col-md-6"><label class="form-label" for="pr-problem">Problem statement</label><textarea class="form-control" id="pr-problem" name="problem_statement" rows="4">{{ project.problem_statement }}</textarea></div>
+          <div class="col-md-6"><label class="form-label" for="pr-solution">Proposed solution</label><textarea class="form-control" id="pr-solution" name="proposed_solution" rows="4">{{ project.proposed_solution }}</textarea></div>
+          <div class="col-md-6"><label class="form-label" for="pr-arch">Architecture explanation</label><textarea class="form-control" id="pr-arch" name="architecture_summary" rows="4">{{ project.architecture_summary }}</textarea></div>
+          <div class="col-md-6"><label class="form-label" for="pr-db">Database design summary</label><textarea class="form-control" id="pr-db" name="database_design" rows="4">{{ project.database_design }}</textarea></div>
+          <div class="col-12"><label class="form-label" for="pr-resp">My implementation responsibilities</label><textarea class="form-control" id="pr-resp" name="implementation_responsibilities" rows="4">{{ project.implementation_responsibilities }}</textarea></div>
+          <div class="col-12"><label class="form-label" for="pr-implementation">Implementation details</label><textarea class="form-control" id="pr-implementation" name="implementation_details" rows="4">{{ project.implementation_details }}</textarea></div>
+          <div class="col-12"><label class="form-label" for="pr-features">Key features</label><textarea class="form-control" id="pr-features" name="features" rows="4">{% for f in project.features %}{{ f }}
+{% endfor %}</textarea><div class="form-text">One feature per line.</div></div>
+          <div class="col-md-6"><label class="form-label" for="pr-challenges">Challenges</label><textarea class="form-control" id="pr-challenges" name="challenges" rows="4">{{ project.challenges }}</textarea></div>
+          <div class="col-md-6"><label class="form-label" for="pr-solutions-impl">Solutions implemented</label><textarea class="form-control" id="pr-solutions-impl" name="solutions_implemented" rows="4">{{ project.solutions_implemented }}</textarea></div>
+          <div class="col-md-6"><label class="form-label" for="pr-results">Results &amp; outcomes</label><textarea class="form-control" id="pr-results" name="results_outcomes" rows="4">{{ project.results_outcomes }}</textarea></div>
+          <div class="col-md-6"><label class="form-label" for="pr-learnings">What I learned</label><textarea class="form-control" id="pr-learnings" name="learnings" rows="4">{{ project.learnings }}</textarea></div>
+          <div class="col-12"><label class="form-label" for="pr-api-overview">API overview (optional)</label><textarea class="form-control" id="pr-api-overview" name="api_overview" rows="3">{{ project.api_overview }}</textarea></div>
+          <div class="col-12">
+            <label class="form-label" for="pr-tech-input">Technology tags</label>
+            <div class="tags-input" data-tags-input>
+              <span class="tags-chips"></span>
+              <input class="tags-field" id="pr-tech-input" type="text" placeholder="Type a technology and press Enter" aria-label="Add technology">
+              <input type="hidden" name="tech" value="{% for t in project.tech %}{{ t }}{% if not forloop.last %},{% endif %}{% endfor %}">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel form-section">
+        <div class="panel-head"><div><h2>Links</h2></div></div>
+        <div class="panel-body row g-3">
+          <div class="col-md-6"><label class="form-label" for="pr-github">GitHub URL</label><input class="form-control" id="pr-github" name="github_url" type="url" value="{{ project.github_url }}" placeholder="https://github.com/…"></div>
+          <div class="col-md-6"><label class="form-label" for="pr-live">Live demo URL</label><input class="form-control" id="pr-live" name="live_url" type="url" value="{{ project.live_url }}" placeholder="https://…"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-xl-4">
+      <div class="sticky-actions d-grid gap-4">
+        <section class="panel">
+          <div class="panel-head"><div><h2>Publishing</h2></div></div>
+          <div class="panel-body">
+            <div class="switch-row"><div><strong>Published</strong><small>Visible on the public site</small></div><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="is_published" value="true" aria-label="Published"{% if not project or project.is_published %} checked{% endif %}></div></div>
+            <div class="switch-row"><div><strong>Featured</strong><small>Shown on the home page</small></div><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="is_featured" value="true" aria-label="Featured"{% if project.is_featured %} checked{% endif %}></div></div>
+            <div class="mt-3"><label class="form-label" for="pr-order">Display order</label><input class="form-control" id="pr-order" name="order" type="number" min="0" value="{{ project.order|default:0 }}"></div>
+            <div class="d-grid gap-2 mt-4">
+              <button type="submit" class="btn-x btn-x--primary"><i data-lucide="save"></i>{% if project %}Save changes{% else %}Create project{% endif %}</button>
+              <a class="btn-x btn-x--ghost" href="{% url 'admin_app:project_list' %}">Cancel</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><div><h2>Images</h2></div></div>
+          <div class="panel-body d-grid gap-3">
+            <div>
+              <label class="form-label">Cover image</label>
+              {% include "admin_app/partials/image_upload.html" with name="cover" field_id="pr-cover" label="Cover image" hint="16:10 works best · max 5 MB" current_url=project.cover.url %}
+            </div>
+            <div>
+              <label class="form-label">Architecture diagram (optional)</label>
+              {% include "admin_app/partials/image_upload.html" with name="architecture_diagram" field_id="pr-diagram" label="Architecture diagram" hint="PNG, JPG or WEBP · max 5 MB" current_url=project.architecture_diagram.url %}
+            </div>
+            <div>
+              <label class="form-label">Gallery images</label>
+              {% include "admin_app/partials/image_upload.html" with name="gallery" field_id="pr-gallery" label="Gallery images" hint="Select several · max 5 MB each" multiple=True %}
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><div><h2>SEO metadata</h2></div></div>
+          <div class="panel-body d-grid gap-3">
+            <div><label class="form-label" for="pr-meta-title">Meta title</label><input class="form-control" id="pr-meta-title" name="meta_title" maxlength="160" value="{{ project.meta_title }}"></div>
+            <div><label class="form-label" for="pr-meta-desc">Meta description</label><textarea class="form-control" id="pr-meta-desc" name="meta_description" rows="3" maxlength="320">{{ project.meta_description }}</textarea></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</form>
+
+{% if project %}
+<div class="row g-4 mt-2">
+  <div class="col-xl-6">
+    <section class="panel">
+      <div class="panel-head"><div><h2>API documentation endpoints</h2><p>Documented REST endpoints for this project</p></div></div>
+      <div class="panel-body">
+        {% for ep in project.api_endpoints.all %}
+          <div class="d-flex justify-content-between align-items-start gap-2 pb-3 mb-3 border-bottom">
+            <div>
+              <span class="status-badge is-ok">{{ ep.method }}</span>
+              <code class="ms-2">{{ ep.endpoint }}</code>
+              <p class="cell-muted mb-0 mt-1">{{ ep.description }}</p>
+            </div>
+            <form method="post" action="">{% csrf_token %}
+              <input type="hidden" name="action" value="delete_endpoint">
+              <input type="hidden" name="endpoint_id" value="{{ ep.pk }}">
+              <button type="submit" class="btn-icon is-danger" aria-label="Remove endpoint"><i data-lucide="trash-2"></i></button>
+            </form>
+          </div>
+        {% empty %}
+          <p class="cell-muted mb-3">No API endpoints documented yet.</p>
+        {% endfor %}
+        <form method="post" action="" class="row g-2">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_endpoint">
+          <div class="col-4">
+            <select class="form-select" name="method" aria-label="HTTP method">
+              <option value="GET">GET</option><option value="POST">POST</option><option value="PUT">PUT</option><option value="PATCH">PATCH</option><option value="DELETE">DELETE</option>
+            </select>
+          </div>
+          <div class="col-8"><input class="form-control" name="endpoint" placeholder="/api/v1/resource/" required></div>
+          <div class="col-12"><textarea class="form-control" name="description" rows="2" placeholder="Endpoint description" required></textarea></div>
+          <div class="col-6"><input class="form-control" name="auth_required" placeholder="Auth (e.g. JWT / Staff)"></div>
+          <div class="col-6"><input class="form-control" name="status_codes" placeholder="Status codes (e.g. 200, 404)"></div>
+          <div class="col-6"><textarea class="form-control" name="example_request" rows="2" placeholder="Example request JSON"></textarea></div>
+          <div class="col-6"><textarea class="form-control" name="example_response" rows="2" placeholder="Example response JSON"></textarea></div>
+          <div class="col-12"><button type="submit" class="btn-x btn-x--ghost btn-x--sm"><i data-lucide="plus"></i>Add endpoint</button></div>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-xl-6">
+    <section class="panel">
+      <div class="panel-head"><div><h2>Code snippets</h2><p>Curated implementation highlights</p></div></div>
+      <div class="panel-body">
+        {% for sn in project.code_snippets.all %}
+          <div class="d-flex justify-content-between align-items-start gap-2 pb-3 mb-3 border-bottom">
+            <div>
+              <strong>{{ sn.title }}</strong> <span class="tag ms-1">{{ sn.get_language_display }}</span>
+              {% if sn.explanation %}<p class="cell-muted mb-0 mt-1">{{ sn.explanation }}</p>{% endif %}
+            </div>
+            <form method="post" action="">{% csrf_token %}
+              <input type="hidden" name="action" value="delete_snippet">
+              <input type="hidden" name="snippet_id" value="{{ sn.pk }}">
+              <button type="submit" class="btn-icon is-danger" aria-label="Remove snippet"><i data-lucide="trash-2"></i></button>
+            </form>
+          </div>
+        {% empty %}
+          <p class="cell-muted mb-3">No code snippets added yet.</p>
+        {% endfor %}
+        <form method="post" action="" class="row g-2">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_snippet">
+          <div class="col-8"><input class="form-control" name="snippet_title" placeholder="Snippet title (e.g. Slug generation)" required></div>
+          <div class="col-4">
+            <select class="form-select" name="snippet_language" aria-label="Language">
+              <option value="python">Python</option><option value="django">Django</option><option value="sql">SQL</option><option value="javascript">JavaScript</option><option value="html">HTML</option><option value="css">CSS</option>
+            </select>
+          </div>
+          <div class="col-12"><textarea class="form-control" name="snippet_explanation" rows="2" placeholder="Brief explanation"></textarea></div>
+          <div class="col-12"><textarea class="form-control font-monospace" name="snippet_code" rows="4" placeholder="Paste code snippet here…" required></textarea></div>
+          <div class="col-12"><button type="submit" class="btn-x btn-x--ghost btn-x--sm"><i data-lucide="plus"></i>Add snippet</button></div>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

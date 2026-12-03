@@ -1,0 +1,23 @@
+{% extends "admin_app/base_admin.html" %}
+{% load static %}
+
+{% block page_title %}{{ section_title }}{% endblock %}
+{% block page_heading %}{{ section_title }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ section_title }}</h1></div>
+  <a class="btn-x btn-x--ghost" href="{% url list_url_name %}"><i data-lucide="arrow-left"></i>Back</a>
+</div>
+
+<section class="panel">
+  <form method="post" enctype="multipart/form-data" class="panel-body">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="d-flex gap-2 mt-4">
+      <button type="submit" class="btn-x btn-x--primary"><i data-lucide="save"></i>Save</button>
+      <a class="btn-x btn-x--ghost" href="{% url list_url_name %}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

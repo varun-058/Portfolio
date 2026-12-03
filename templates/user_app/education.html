@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Education{% endblock %}
+{% block meta_description %}Degree details, institution, graduation year, achievements and relevant coursework.{% endblock %}
+
+{% block content %}
+{% include "components/page_hero.html" with crumb="Education" eyebrow="Education" title="Academic" accent="background" text="The degree, institution and coursework that shaped how I approach engineering." %}
+
+<section class="section pt-0">
+  <div class="container-xl">
+    <div class="d-grid gap-4">
+      {% for edu in educations %}
+        <div data-aos="fade-up">
+          <article class="edu-card card-x">
+            <span class="ico-badge"><i data-lucide="graduation-cap"></i></span>
+            <div>
+              <h3>{{ edu.degree }}{% if edu.field %} in {{ edu.field }}{% endif %}</h3>
+              <p class="exp-company mb-0">{{ edu.institution }}</p>
+              <div class="edu-meta">
+                <span><i data-lucide="calendar"></i>{{ edu.start_year }} – {{ edu.end_year }}</span>
+                {% if edu.location %}<span><i data-lucide="map-pin"></i>{{ edu.location }}</span>{% endif %}
+                {% if edu.grade %}<span><i data-lucide="award"></i>{{ edu.grade }}</span>{% endif %}
+              </div>
+              {% if edu.summary %}<p class="exp-summary">{{ edu.summary }}</p>{% endif %}
+
+              {% if edu.achievements %}
+                <h4 class="mini-title">Academic achievements</h4>
+                <ul class="check-list">{% for item in edu.achievements %}<li>{{ item }}</li>{% endfor %}</ul>
+              {% endif %}
+
+              {% if edu.coursework %}
+                <h4 class="mini-title">Relevant coursework</h4>
+                <ul class="tag-list">{% for course in edu.coursework %}<li class="tag">{{ course }}</li>{% endfor %}</ul>
+              {% endif %}
+            </div>
+          </article>
+        </div>
+      {% empty %}
+        {% include "components/empty_state.html" with icon="graduation-cap" message="Education details will appear here once they are added in the admin panel." %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

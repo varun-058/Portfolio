@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ error_title|default:"Error" }}{% endblock %}
+
+{% block content %}
+<section class="nf-wrap">
+  <div class="container-xl">
+    <p class="eyebrow justify-content-center" data-aos="fade-up">Error {{ error_code|default:"500" }}</p>
+    <h1 class="nf-code" aria-label="{{ error_code|default:'500' }}"><span>{{ error_code|default:"500" }}</span></h1>
+    <h2 class="h3 mb-3">{{ error_heading|default:"Something went wrong." }}</h2>
+    <p>{{ error_message|default:"An unexpected error occurred. Please try again or return home." }}</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+      <a class="btn-x btn-x--primary" href="{% url 'user_app:home' %}"><i data-lucide="home"></i>Back to home</a>
+      <a class="btn-x btn-x--ghost" href="{% url 'user_app:projects' %}">Browse projects <i data-lucide="arrow-right"></i></a>
+    </div>
+  </div>
+</section>
+{% endblock %}

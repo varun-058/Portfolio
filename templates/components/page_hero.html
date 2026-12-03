@@ -1,0 +1,12 @@
+{% comment %}Inner-page hero. Usage: {% include "components/page_hero.html" with crumb="Skills" eyebrow="..." title="..." accent="..." text="..." %}{% endcomment %}
+<section class="page-hero">
+  <div class="container-xl">
+    <ol class="crumbs" aria-label="Breadcrumb">
+      <li><a href="{% url 'user_app:home' %}">Home</a></li>
+      <li aria-current="page">{{ crumb }}</li>
+    </ol>
+    {% if eyebrow %}<span class="eyebrow" data-aos="fade-up">{{ eyebrow }}</span>{% endif %}
+    <h1 data-aos="fade-up" data-aos-delay="80">{{ title }}{% if accent %} <span class="gradient-text">{{ accent }}</span>{% endif %}</h1>
+    {% if text %}<p data-aos="fade-up" data-aos-delay="160">{{ text }}</p>{% endif %}
+  </div>
+</section>

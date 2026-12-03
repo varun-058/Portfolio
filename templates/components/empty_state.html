@@ -1,0 +1,5 @@
+{% comment %}Usage: {% include "components/empty_state.html" with icon="folder-open" message="..." %}{% endcomment %}
+<div class="empty-state">
+  <i data-lucide="{{ icon|default:'inbox' }}"></i>
+  <p>{{ message|default:"Nothing to show here yet." }}</p>
+</div>

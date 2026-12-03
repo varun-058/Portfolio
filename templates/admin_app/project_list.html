@@ -1,0 +1,49 @@
+{% extends "admin_app/base_admin.html" %}
+{% load static %}
+
+{% block page_title %}Projects{% endblock %}
+{% block page_heading %}Projects{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div><h1>Projects</h1><p>Create, edit and publish the projects shown on your portfolio.</p></div>
+  <a class="btn-x btn-x--primary" href="{% url 'admin_app:project_create' %}"><i data-lucide="plus"></i>New project</a>
+</div>
+
+<section class="panel">
+  {% include "admin_app/partials/table_toolbar.html" with target="#projects-table" placeholder="Search projects…" filter_options=categories filter_label="All categories" filter_col=1 %}
+  <div class="table-responsive">
+    <table class="table table-x" id="projects-table">
+      <thead><tr><th scope="col">Project</th><th scope="col">Category</th><th scope="col">Tech stack</th><th scope="col">Status</th><th scope="col">Featured</th><th scope="col" class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for project in projects %}
+          <tr>
+            <td>
+              <div class="cell-main">
+                <img class="thumb" src="{% include 'components/media_src.html' with file=project.cover fallback='images/project-placeholder.svg' %}" alt="">
+                <div><strong>{{ project.title }}</strong><small>/{{ project.slug }}</small></div>
+              </div>
+            </td>
+            <td class="cell-muted">{{ project.category_obj.name }}</td>
+            <td><ul class="tag-list">{% for t in project.tech|slice:":3" %}<li class="tag">{{ t }}</li>{% endfor %}{% if project.tech|length > 3 %}<li class="tag">+{{ project.tech|length|add:"-3" }}</li>{% endif %}</ul></td>
+            <td><span class="status-badge {% if project.is_published %}is-ok{% else %}is-warn{% endif %}">{% if project.is_published %}Published{% else %}Draft{% endif %}</span></td>
+            <td>{% if project.is_featured %}<span class="status-badge is-star">Featured</span>{% else %}<span class="cell-muted">—</span>{% endif %}</td>
+            <td>
+              <div class="row-actions">
+                <a class="btn-icon" href="{% url 'user_app:project_detail' project.slug %}" target="_blank" rel="noopener" aria-label="View {{ project.title }} on the public site"><i data-lucide="eye"></i></a>
+                <a class="btn-icon" href="{% url 'admin_app:project_edit' project.pk %}" aria-label="Edit {{ project.title }}"><i data-lucide="pencil"></i></a>
+                <button type="button" class="btn-icon is-danger" aria-label="Delete {{ project.title }}"
+                        data-bs-toggle="modal" data-bs-target="#deleteModal" data-delete-id="{{ project.pk }}" data-delete-name="{{ project.title }}"><i data-lucide="trash-2"></i></button>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+        <tr class="no-results" data-no-results hidden><td colspan="6">{% if projects %}No projects match your filters.{% else %}No projects yet — use “New project” to add your first.{% endif %}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  {% include "admin_app/partials/pagination.html" %}
+</section>
+
+{% include "admin_app/partials/delete_modal.html" %}
+{% endblock %}

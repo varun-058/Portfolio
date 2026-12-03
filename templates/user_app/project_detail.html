@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% firstof project.meta_title project.title %}{% endblock %}
+{% block meta_description %}{% firstof project.meta_description project.summary as p_desc %}{{ p_desc|truncatechars:155 }}{% endblock %}
+{% block og_title %}{% firstof project.meta_title project.title %} · {{ profile.full_name|default:"Developer Portfolio" }}{% endblock %}
+{% block og_description %}{% firstof project.meta_description project.summary as og_p_desc %}{{ og_p_desc|truncatechars:155 }}{% endblock %}
+{% block twitter_title %}{% firstof project.meta_title project.title %}{% endblock %}
+{% block twitter_description %}{% firstof project.meta_description project.summary as tw_p_desc %}{{ tw_p_desc|truncatechars:155 }}{% endblock %}
+{% block og_image %}{% if project.cover %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ project.cover.url }}">{% endif %}{% endblock %}
+{% block structured_data %}{% if project_json_ld %}<script type="application/ld+json">{{ project_json_ld|safe }}</script>{% endif %}{% endblock %}
+
+{% block content %}
+<section class="page-hero pb-4">
+  <div class="container-xl">
+    <ol class="crumbs" aria-label="Breadcrumb">
+      <li><a href="{% url 'user_app:home' %}">Home</a></li>
+      <li><a href="{% url 'user_app:projects' %}">Projects</a></li>
+      <li aria-current="page">{{ project.title }}</li>
+    </ol>
+    {% if project.category %}<span class="eyebrow" data-aos="fade-up">{{ project.category_obj.name }}</span>{% endif %}
+    <h1 data-aos="fade-up" data-aos-delay="80"><span class="gradient-text">{{ project.title }}</span></h1>
+    <p data-aos="fade-up" data-aos-delay="160">{{ project.summary }}</p>
+    <div class="d-flex flex-wrap gap-2 mt-4" data-aos="fade-up" data-aos-delay="240">
+      {% if project.live_url %}<a class="btn-x btn-x--primary" href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link"></i>Live demo</a>{% endif %}
+      {% if project.github_url %}<a class="btn-x btn-x--ghost" href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer"><i data-lucide="github"></i>Source code</a>{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section pt-4">
+  <div class="container-xl">
+    <figure class="detail-cover mb-5" data-aos="fade-up">
+      <img src="{% include 'components/media_src.html' with file=project.cover fallback='images/project-placeholder.svg' %}" alt="Cover image for {{ project.title }}" width="1200" height="675">
+    </figure>
+
+    <div class="row g-5">
+      <div class="col-lg-8">
+        <div class="prose" data-aos="fade-up">{{ project.description|linebreaks }}</div>
+
+        {% if project.objectives %}
+        <div class="detail-block" data-aos="fade-up">
+          <h2>Project objectives</h2>
+          <div class="prose">{{ project.objectives|linebreaks }}</div>
+        </div>
+        {% endif %}
+
+        {% if project.problem_statement %}
+        <div class="detail-block" data-aos="fade-up">
+          <h2>Problem statement</h2>
+          <div class="prose">{{ project.problem_statement|linebreaks }}</div>
+        </div>
+        {% endif %}
+
+        {% if project.proposed_solution %}
+        <div class="detail-block" data-aos="fade-up">
+          <h2>Proposed solution</h2>
+          <div class="prose">{{ project.proposed_solution|linebreaks }}</div>
+        </div>
+        {% endif %}
+
+        {% if project.features %}
+        <div class="detail-block" data-aos="fade-up">
+          <h2>Key features</h2>
+          <ul class="check-list">{% for item in project.features %}<li>{{ item }}</li>{% endfor %}</ul>
+        </div>
+        {% endif %}
+
+        {% if project.implementation_responsibilities %}
+        <div class="detail-block" data-aos="fade-up">
+          <h2>My implementation responsibilities</h2>
+          <div class="prose">{{ project.implementation_responsibilities|linebreaks }}</div>
+        </div>
+        {% endif %}
+
+        {% if project.implementation_details %}
+        <div class="detail-block" data-aos="fade-up">
+          <h2>Implementation details</h2>
+          <div class="prose">{{ project.implementation_details|linebreaks }}</div>
+        </div>
+        {% endif %}
+
+        {% if project.architecture_summary or project.database_design or project.architecture_diagram %}
+        <div class="detail-block" data-aos="fade-up">
+          <h2>Technical architecture</h2>
+          {% if project.architecture_summary %}<div class="prose">{{ project.architecture_summary|linebreaks }}</div>{% endif %}
+          {% if project.database_design %}
+            <h3 class="h5 mt-4 mb-2">Database design summary</h3>
+            <div class="prose">{{ project.database_design|linebreaks }}</div>
+          {% endif %}
+          {% if project.architecture_diagram %}
+            <figure class="detail-cover mt-3">
+              <a href="{{ project.architecture_diagram.url }}" data-lightbox data-caption="Architecture diagram for {{ project.title }}" data-alt="Architecture diagram for {{ project.title }}">
+                <img src="{{ project.architecture_diagram.url }}" alt="Architecture diagram for {{ project.title }}" loading="lazy">
+              </a>
+            </figure>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        {% if project.challenges %}
+        <div class="detail-block" data-aos="fade-up">
+          <h2>Challenges</h2>
+          <div class="prose">{{ project.challenges|linebreaks }}</div>
+        </div>
+        {% endif %}
+
+        {% if project.solutions_implemented %}
+        <div class="detail-block" data-aos="fade-up">
+          <h2>Solutions implemented</h2>
+          <div class="prose">{{ project.solutions_implemented|linebreaks }}</div>
+        </div>
+        {% endif %}
+
+        {% if project.results_outcomes %}
+        <div class="detail-block" data-aos="fade-up">
+          <h2>Results &amp; outcomes</h2>
+          <div class="prose">{{ project.results_outcomes|linebreaks }}</div>
+        </div>
+        {% endif %}
+
+        {% if project.api_overview or project.api_endpoints.all %}
+        <div class="detail-block" data-aos="fade-up">
+          <h2>API documentation</h2>
+          {% if project.api_overview %}<div class="prose mb-3">{{ project.api_overview|linebreaks }}</div>{% endif %}
+          <div class="d-grid gap-3">
+            {% for ep in project.api_endpoints.all %}
+              <article class="card-x card-flat p-4">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                  <span class="badge-x">{{ ep.method }}</span>
+                  <code>{{ ep.endpoint }}</code>
+                  {% if ep.auth_required %}<span class="tag ms-auto">Auth: {{ ep.auth_required }}</span>{% endif %}
+                  {% if ep.status_codes %}<span class="tag">Status: {{ ep.status_codes }}</span>{% endif %}
+                </div>
+                <p class="mb-2">{{ ep.description }}</p>
+                {% if ep.request_params %}<p class="small cell-muted mb-2"><strong>Parameters:</strong> {{ ep.request_params }}</p>{% endif %}
+                {% if ep.example_request or ep.example_response %}
+                  <div class="row g-2 mt-1">
+                    {% if ep.example_request %}<div class="col-md-6"><small class="cell-muted d-block mb-1">Request</small><pre class="p-2 rounded border mb-0"><code>{{ ep.example_request }}</code></pre></div>{% endif %}
+                    {% if ep.example_response %}<div class="col-md-6"><small class="cell-muted d-block mb-1">Response</small><pre class="p-2 rounded border mb-0"><code>{{ ep.example_response }}</code></pre></div>{% endif %}
+                  </div>
+                {% endif %}
+              </article>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if project.code_snippets.all %}
+        <div class="detail-block" data-aos="fade-up">
+          <h2>Code highlights</h2>
+          <div class="d-grid gap-3">
+            {% for sn in project.code_snippets.all %}
+              <article class="code-card">
+                <div class="code-bar">
+                  <span></span><span></span><span></span>
+                  <b>{{ sn.title }} · {{ sn.get_language_display }}</b>
+                  <button type="button" class="icon-btn ms-auto" style="width:30px;height:30px" data-copy="{{ sn.code }}" aria-label="Copy {{ sn.title }}"><i data-lucide="copy"></i></button>
+                </div>
+                {% if sn.explanation %}<p class="px-3 pt-3 mb-0 small cell-muted">{{ sn.explanation }}</p>{% endif %}
+                <pre class="mb-0"><code>{{ sn.code }}</code></pre>
+              </article>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if project.learnings %}
+        <div class="detail-block" data-aos="fade-up">
+          <h2>What I learned</h2>
+          <div class="prose">{{ project.learnings|linebreaks }}</div>
+        </div>
+        {% endif %}
+
+        {% if project.gallery %}
+        <div class="detail-block" data-aos="fade-up">
+          <h2>Gallery</h2>
+          <div class="gallery-grid">
+            {% for shot in project.gallery %}
+              <a class="gallery-item" href="{{ shot.image.url }}" data-lightbox data-caption="{{ shot.caption }}" data-alt="{{ shot.caption|default:project.title }}">
+                <img src="{{ shot.image.url }}" alt="{{ shot.caption|default:project.title }}" loading="lazy" width="400" height="250">
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <aside class="col-lg-4">
+        <div class="sticky-side">
+          <div class="info-card card-x card-flat" data-aos="fade-left">
+            <h2 class="h5 mb-3">Project details</h2>
+            <ul class="meta-list">
+              {% if project.category %}<li><span>Category</span><strong>{{ project.category_obj.name }}</strong></li>{% endif %}
+              {% if project.role %}<li><span>Role</span><strong>{{ project.role }}</strong></li>{% endif %}
+              {% if project.year %}<li><span>Year</span><strong>{{ project.year }}</strong></li>{% endif %}
+              {% if project.status %}<li><span>Status</span><strong>{{ project.status }}</strong></li>{% endif %}
+            </ul>
+            <h3 class="mini-title mt-0">Tech stack</h3>
+            <ul class="tag-list">{% for tech in project.tech %}<li class="tag">{{ tech }}</li>{% endfor %}</ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <nav class="pager-links" aria-label="More projects">
+      {% if prev_project %}
+        <a class="pager-link card-x card-flat" href="{% url 'user_app:project_detail' prev_project.slug %}"><small>← Previous</small><strong>{{ prev_project.title }}</strong></a>
+      {% endif %}
+      {% if next_project %}
+        <a class="pager-link is-next card-x card-flat" href="{% url 'user_app:project_detail' next_project.slug %}"><small>Next →</small><strong>{{ next_project.title }}</strong></a>
+      {% endif %}
+    </nav>
+
+    {% if related_projects %}
+    <div class="mt-5 pt-4">
+      {% include "components/section_header.html" with eyebrow="Keep exploring" title="Related" accent="projects" %}
+      <div class="grid-auto">
+        {% for project in related_projects %}
+          {% include "components/project_card.html" %}
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<dialog class="lightbox" id="lightbox" aria-label="Image preview">
+  <button type="button" class="icon-btn lightbox-close" data-close aria-label="Close preview"><i data-lucide="x"></i></button>
+  <figure><img src="" alt=""><figcaption></figcaption></figure>
+</dialog>
+{% endblock %}

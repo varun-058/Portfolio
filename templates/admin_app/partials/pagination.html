@@ -1,0 +1,14 @@
+{% comment %}Renders only when a Django Paginator page object `page_obj` has more than one page.{% endcomment %}
+{% if page_obj.has_other_pages %}
+<nav class="pager" aria-label="Pagination">
+  <ul class="pagination mb-0">
+    <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+      <a class="page-link" href="{% if page_obj.has_previous %}?page={{ page_obj.previous_page_number }}{% else %}#{% endif %}">Previous</a>
+    </li>
+    <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+    <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+      <a class="page-link" href="{% if page_obj.has_next %}?page={{ page_obj.next_page_number }}{% else %}#{% endif %}">Next</a>
+    </li>
+  </ul>
+</nav>
+{% endif %}

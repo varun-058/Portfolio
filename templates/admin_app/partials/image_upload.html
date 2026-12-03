@@ -1,0 +1,14 @@
+{% comment %}
+  Drag-and-drop upload. Usage:
+  {% include "admin_app/partials/image_upload.html" with name="photo" field_id="profile-photo" label="Profile photo" hint="PNG or JPG, max 5 MB" current_url=profile.photo.url %}
+  Optional: accept="application/pdf,.pdf"  multiple=True  required=True  max_mb=5
+{% endcomment %}
+<div class="upload-zone" data-upload data-max-mb="{{ max_mb|default:5 }}">
+  <input type="file" class="visually-hidden" name="{{ name }}" id="{{ field_id }}" accept="{{ accept|default:'image/*' }}"{% if multiple %} multiple{% endif %}{% if required %} required{% endif %}>
+  <label class="upload-label" for="{{ field_id }}">
+    <span class="upload-preview">{% if current_url %}<img src="{{ current_url }}" alt="Current {{ label|lower }}">{% else %}<i data-lucide="image-plus"></i>{% endif %}</span>
+    <span><strong>{{ label }}</strong><span>Drag &amp; drop or click to browse · {{ hint }}</span></span>
+  </label>
+  <p class="upload-error" role="alert" hidden></p>
+  <ul class="upload-files"></ul>
+</div>

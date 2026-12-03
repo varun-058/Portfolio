@@ -1,0 +1,69 @@
+{% extends "admin_app/base_admin.html" %}
+{% load static %}
+
+{% block page_title %}Achievements{% endblock %}
+{% block page_heading %}Achievements{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div><h1>Achievements</h1><p>Milestones and highlights shown beneath the certifications.</p></div>
+  <button type="button" class="btn-x btn-x--primary" data-bs-toggle="modal" data-bs-target="#achievementModal" data-mode="add"><i data-lucide="plus"></i>Add achievement</button>
+</div>
+
+<section class="panel">
+  {% include "admin_app/partials/table_toolbar.html" with target="#achievement-table" placeholder="Search achievements…" %}
+  <div class="table-responsive">
+    <table class="table table-x" id="achievement-table">
+      <thead><tr><th scope="col">Achievement</th><th scope="col">Date</th><th scope="col">Description</th><th scope="col" class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for item in achievements %}
+          <tr>
+            <td><div class="cell-main"><span class="ico-badge" style="width:38px;height:38px"><i data-lucide="{{ item.icon|default:'trophy' }}"></i></span><strong>{{ item.title }}</strong></div></td>
+            <td class="cell-muted">{{ item.date|date:"M Y" }}</td>
+            <td class="cell-muted">{{ item.description|truncatechars:80 }}</td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="btn-icon" aria-label="Edit {{ item.title }}"
+                        data-bs-toggle="modal" data-bs-target="#achievementModal" data-mode="edit" data-id="{{ item.pk }}"
+                        data-field-title="{{ item.title }}" data-field-date="{{ item.date|date:'Y-m-d' }}" data-field-icon="{{ item.icon }}" data-field-description="{{ item.description }}"><i data-lucide="pencil"></i></button>
+                <button type="button" class="btn-icon is-danger" aria-label="Delete {{ item.title }}"
+                        data-bs-toggle="modal" data-bs-target="#deleteModal" data-delete-id="{{ item.pk }}" data-delete-name="{{ item.title }}"><i data-lucide="trash-2"></i></button>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+        <tr class="no-results" data-no-results hidden><td colspan="4">{% if achievements %}No achievements match your search.{% else %}No achievements yet — use “Add achievement” to create the first one.{% endif %}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  {% include "admin_app/partials/pagination.html" %}
+</section>
+
+<div class="modal fade" id="achievementModal" tabindex="-1" aria-labelledby="achievementModalLabel" aria-hidden="true" data-item-modal data-add-title="Add achievement" data-edit-title="Edit achievement">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content needs-validation" method="post" action="" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="action" value="save">
+      <input type="hidden" name="object_id" value="">
+      <div class="modal-header"><h2 class="modal-title" id="achievementModalLabel" data-modal-title>Add achievement</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-12"><label class="form-label" for="ac-title">Title</label><input class="form-control" id="ac-title" name="title" required></div>
+          <div class="col-md-6"><label class="form-label" for="ac-date">Date</label><input class="form-control" id="ac-date" name="date" type="date"></div>
+          <div class="col-md-6">
+            <label class="form-label" for="ac-icon">Icon</label>
+            <select class="form-select" id="ac-icon" name="icon">
+              <option value="trophy">Trophy</option><option value="award">Award</option><option value="star">Star</option>
+              <option value="rocket">Rocket</option><option value="lightbulb">Lightbulb</option><option value="users">Team</option>
+            </select>
+          </div>
+          <div class="col-12"><label class="form-label" for="ac-description">Description</label><textarea class="form-control" id="ac-description" name="description" rows="4" required></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn-x btn-x--ghost btn-x--sm" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn-x btn-x--primary btn-x--sm"><i data-lucide="save"></i>Save achievement</button></div>
+    </form>
+  </div>
+</div>
+
+{% include "admin_app/partials/delete_modal.html" %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% comment %}
+  Search + optional filter for a table. Usage:
+  {% include "admin_app/partials/table_toolbar.html" with target="#skills-table" placeholder="Search skills…" filter_options=categories filter_label="All categories" filter_col=1 %}
+  filter_col is the zero-based column index whose text is matched against the selected option.
+{% endcomment %}
+<div class="toolbar">
+  <label class="search-box">
+    <i data-lucide="search"></i><span class="visually-hidden">Search</span>
+    <input type="search" class="form-control" placeholder="{{ placeholder|default:'Search…' }}" data-table-search="{{ target }}">
+  </label>
+  {% if filter_options %}
+    <select class="form-select" aria-label="{{ filter_label }}" data-table-filter="{{ target }}" data-col="{{ filter_col|default:0 }}">
+      <option value="">{{ filter_label|default:"All" }}</option>
+      {% for option in filter_options %}<option value="{{ option.name|default:option }}">{{ option.name|default:option }}</option>{% endfor %}
+    </select>
+  {% endif %}
+  <span class="toolbar-count" data-table-count="{{ target }}" aria-live="polite"></span>
+</div>

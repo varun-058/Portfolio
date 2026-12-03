@@ -1,0 +1,101 @@
+{% extends "admin_app/base_admin.html" %}
+{% load static %}
+
+{% block page_title %}Skills{% endblock %}
+{% block page_heading %}Skills{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div><h1>Skills</h1><p>Organise skills into categories and set proficiency levels.</p></div>
+  <div class="head-actions">
+    <button type="button" class="btn-x btn-x--ghost" data-bs-toggle="modal" data-bs-target="#categoryModal" data-mode="add"><i data-lucide="folder-plus"></i>New category</button>
+    <button type="button" class="btn-x btn-x--primary" data-bs-toggle="modal" data-bs-target="#skillModal" data-mode="add"><i data-lucide="plus"></i>Add skill</button>
+  </div>
+</div>
+
+<section class="panel">
+  {% include "admin_app/partials/table_toolbar.html" with target="#skills-table" placeholder="Search skills…" filter_options=categories filter_label="All categories" filter_col=1 %}
+  <div class="table-responsive">
+    <table class="table table-x" id="skills-table">
+      <thead><tr><th scope="col">Skill</th><th scope="col">Category</th><th scope="col">Level</th><th scope="col">Order</th><th scope="col">Visibility</th><th scope="col" class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for skill in skills %}
+          <tr>
+            <td><div class="cell-main"><span class="ico-badge" style="width:38px;height:38px"><i data-lucide="{{ skill.icon|default:'code' }}"></i></span><strong>{{ skill.name }}</strong></div></td>
+            <td class="cell-muted">{{ skill.category_display }}</td>
+            <td><div class="d-flex align-items-center gap-2"><div class="meter mini-meter is-visible" style="--level: {{ skill.level }}%"><span></span></div><span class="cell-muted">{{ skill.level }}%</span></div></td>
+            <td class="cell-muted">{{ skill.order }}</td>
+            <td><span class="status-badge {% if skill.is_visible %}is-ok{% else %}is-muted{% endif %}">{% if skill.is_visible %}Visible{% else %}Hidden{% endif %}</span></td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="btn-icon" aria-label="Edit {{ skill.name }}"
+                        data-bs-toggle="modal" data-bs-target="#skillModal" data-mode="edit" data-id="{{ skill.pk }}"
+                        data-field-name="{{ skill.name }}" data-field-category="{{ skill.category }}" data-field-level="{{ skill.level }}"
+                        data-field-icon="{{ skill.icon }}" data-field-order="{{ skill.order }}" data-field-is_visible="{% if skill.is_visible %}true{% else %}false{% endif %}"><i data-lucide="pencil"></i></button>
+                <button type="button" class="btn-icon is-danger" aria-label="Delete {{ skill.name }}"
+                        data-bs-toggle="modal" data-bs-target="#deleteModal" data-delete-id="{{ skill.pk }}" data-delete-name="{{ skill.name }}"><i data-lucide="trash-2"></i></button>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+        <tr class="no-results" data-no-results hidden><td colspan="6">{% if skills %}No skills match your filters.{% else %}No skills yet — use “Add skill” to create the first one.{% endif %}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  {% include "admin_app/partials/pagination.html" %}
+</section>
+
+{# ===== Skill modal ===== #}
+<div class="modal fade" id="skillModal" tabindex="-1" aria-labelledby="skillModalLabel" aria-hidden="true" data-item-modal data-add-title="Add skill" data-edit-title="Edit skill">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content needs-validation" method="post" action="" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="action" value="save_skill">
+      <input type="hidden" name="object_id" value="">
+      <div class="modal-header"><h2 class="modal-title" id="skillModalLabel" data-modal-title>Add skill</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-7"><label class="form-label" for="sk-name">Skill name</label><input class="form-control" id="sk-name" name="name" required></div>
+          <div class="col-md-5"><label class="form-label" for="sk-order">Display order</label><input class="form-control" id="sk-order" name="order" type="number" min="0" value="0"></div>
+          <div class="col-12">
+            <label class="form-label" for="sk-category">Category</label>
+            <select class="form-select" id="sk-category" name="category" required>
+              <option value="">Select a category…</option>
+              {% for c in categories %}<option value="{{ c.pk }}">{{ c.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-12 range-field">
+            <header><label class="form-label" for="sk-level">Proficiency</label><output for="sk-level">70%</output></header>
+            <input class="form-range" id="sk-level" name="level" type="range" min="0" max="100" step="5" value="70">
+          </div>
+          <div class="col-12"><label class="form-label" for="sk-icon">Icon (Lucide name)</label><input class="form-control" id="sk-icon" name="icon" placeholder="code, database, server…"><div class="form-text">Browse names at lucide.dev/icons.</div></div>
+          <div class="col-12 switch-row">
+            <div><strong>Visible on public site</strong><small>Hidden skills stay in the admin only.</small></div>
+            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="is_visible" id="sk-visible" value="true" checked aria-label="Visible on public site"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn-x btn-x--ghost btn-x--sm" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn-x btn-x--primary btn-x--sm"><i data-lucide="save"></i>Save skill</button></div>
+    </form>
+  </div>
+</div>
+
+{# ===== Category modal ===== #}
+<div class="modal fade" id="categoryModal" tabindex="-1" aria-labelledby="categoryModalLabel" aria-hidden="true" data-item-modal data-add-title="New category" data-edit-title="Edit category">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <form class="modal-content needs-validation" method="post" action="" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="action" value="save_category">
+      <input type="hidden" name="object_id" value="">
+      <div class="modal-header"><h2 class="modal-title" id="categoryModalLabel" data-modal-title>New category</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label" for="cat-name">Category name</label><input class="form-control" id="cat-name" name="name" placeholder="Backend Development" required></div>
+        <div><label class="form-label" for="cat-icon">Icon (Lucide name)</label><input class="form-control" id="cat-icon" name="icon" placeholder="server"></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn-x btn-x--ghost btn-x--sm" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn-x btn-x--primary btn-x--sm"><i data-lucide="save"></i>Save</button></div>
+    </form>
+  </div>
+</div>
+
+{% include "admin_app/partials/delete_modal.html" %}
+{% endblock %}
